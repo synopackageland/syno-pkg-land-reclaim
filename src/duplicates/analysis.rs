@@ -38,6 +38,10 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io;
 use std::ops::ControlFlow;
 
+#[path = "signatures.rs"]
+mod signatures;
+pub(super) use signatures::SignatureCache;
+
 /// `BTRFS_INODE_NODATASUM`.
 const INODE_NODATASUM: u64 = 1;
 /// Extents judged per batch of the extent tree.
@@ -75,18 +79,21 @@ impl Nodes for &crate::report::Report {
 }
 
 /// The report file at a path, read record by record each walk.
-pub struct ReportFile(pub std::path::PathBuf);
+pub(super) struct ReportFile<'a>(pub &'a std::path::Path, pub &'a super::pacing::AnalysisIo);
 
-impl Nodes for ReportFile {
+impl Nodes for ReportFile<'_> {
     fn walk(
         &mut self,
         visit: &mut dyn FnMut(&[u8], &NodeRecord<'_>) -> ControlFlow<()>,
     ) -> io::Result<()> {
-        let file = std::fs::File::open(&self.0)?;
-        crate::report::ReportReader::open(io::BufReader::new(file))
-            .map_err(io::Error::other)?
-            .for_each(|path, record| visit(path, record))
-            .map_err(io::Error::other)
+        let file = std::fs::File::open(self.0)?;
+        crate::report::ReportReader::open(io::BufReader::with_capacity(
+            64 * 1024,
+            self.1.reader(file),
+        ))
+        .map_err(io::Error::other)?
+        .for_each(|path, record| visit(path, record))
+        .map_err(io::Error::other)
     }
 }
 
@@ -137,6 +144,7 @@ struct FileExtent {
     /// 0 for a hole.
     bytenr: u64,
     disk_bytes: u64,
+    generation: u64,
     offset: u64,
     len: u64,
     prealloc: bool,
@@ -162,6 +170,8 @@ struct Inode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Signature {
     Content([u8; 32]),
+    /// No other candidate had the same prefix and size.
+    Distinct,
     NoChecksums,
     Compressed,
     /// Changed since the scan, or gone.
@@ -190,11 +200,37 @@ impl RootClass for DupRoots<'_> {
 }
 
 /// Runs the analysis; `nodes` is walked twice.
-pub fn analyze<S: MetadataSource + ?Sized>(
+pub(super) fn analyze<S: MetadataSource + ?Sized>(
     source: &mut S,
     nodes: &mut dyn Nodes,
     inputs: Inputs<'_>,
     boundary: &mut dyn BatchBoundary,
+    cache: &mut SignatureCache,
+) -> Result<Analysis, AnalysisError> {
+    analyze_with(
+        source,
+        nodes,
+        inputs,
+        boundary,
+        |source, layout, inodes, valid, boundary, searches| {
+            signatures::read(source, layout, inodes, valid, boundary, searches, cache)
+        },
+    )
+}
+
+fn analyze_with<S: MetadataSource + ?Sized>(
+    source: &mut S,
+    nodes: &mut dyn Nodes,
+    inputs: Inputs<'_>,
+    boundary: &mut dyn BatchBoundary,
+    sign: impl FnOnce(
+        &mut S,
+        &Layout,
+        &[Inode],
+        &[bool],
+        &mut dyn BatchBoundary,
+        &mut u64,
+    ) -> Result<Vec<Signature>, WalkError>,
 ) -> Result<Analysis, AnalysisError> {
     let mut analysis = Analysis {
         candidates: inputs.candidates.len() as u64,
@@ -256,35 +292,35 @@ pub fn analyze<S: MetadataSource + ?Sized>(
     drop(sizes);
     inodes.sort_by_key(|i| (i.candidate.tree, i.candidate.objectid));
     // 3. Lookups and content signatures.
-    let mut signatures = Vec::with_capacity(inodes.len());
-    let mut by_layout: HashMap<Vec<FileExtent>, Signature> = HashMap::new();
+    let mut valid = Vec::with_capacity(inodes.len());
     for inode in &mut inodes {
         let sharing = inputs.subvolumes.leaf_sharing(inode.candidate.tree);
-        let fresh = lookup(source, inode, &sharing, boundary, &mut analysis.searches)?;
-        let signature = if !fresh {
-            Signature::Changed
-        } else if let Some(&known) = by_layout.get(&inode.extents) {
-            known
-        } else {
-            let s = signature(
-                source,
-                &inputs.layout,
-                inode,
-                boundary,
-                &mut analysis.csum_searches,
-            )?;
-            by_layout.insert(inode.extents.clone(), s);
-            s
-        };
-        signatures.push(signature);
+        valid.push(lookup(
+            source,
+            inode,
+            &sharing,
+            boundary,
+            &mut analysis.searches,
+        )?);
     }
-    drop(by_layout);
+    let signatures = sign(
+        source,
+        &inputs.layout,
+        &inodes,
+        &valid,
+        boundary,
+        &mut analysis.csum_searches,
+    )?;
     let mut by_content: BTreeMap<(u64, [u8; 32]), Vec<usize>> = BTreeMap::new();
+    let mut distinct_sizes = HashSet::new();
     let mut unchecked_sizes: HashMap<u64, Vec<usize>> = HashMap::new();
     for (i, s) in signatures.iter().enumerate() {
         let size = inodes[i].candidate.size;
         match s {
             Signature::Content(sig) => by_content.entry((size, *sig)).or_default().push(i),
+            Signature::Distinct => {
+                distinct_sizes.insert(size);
+            }
             Signature::NoChecksums | Signature::Compressed => {
                 unchecked_sizes.entry(size).or_default().push(i)
             }
@@ -297,7 +333,7 @@ pub fn analyze<S: MetadataSource + ?Sized>(
         let checked = by_content
             .range((*size, [0; 32])..=(*size, [u8::MAX; 32]))
             .count();
-        if members.len() + checked > 1 {
+        if members.len() + checked > 1 || distinct_sizes.contains(size) {
             for &i in members {
                 unchecked.files += 1;
                 unchecked.bytes += size;
@@ -463,6 +499,7 @@ fn lookup<S: MetadataSource + ?Sized>(
                         file_offset: item.key.offset,
                         bytenr: disk.disk_bytenr,
                         disk_bytes: disk.disk_num_bytes,
+                        generation: e.generation,
                         offset: disk.offset,
                         len: disk.num_bytes,
                         prealloc,
@@ -490,6 +527,7 @@ fn lookup<S: MetadataSource + ?Sized>(
             file_offset: u64::MAX,
             bytenr: 0,
             disk_bytes: 0,
+            generation: 0,
             offset: 0,
             len: 0,
             prealloc: true,
@@ -646,29 +684,28 @@ fn judge<S: MetadataSource + ?Sized>(
         analysis.reference_searches += stats.ranges;
         for g in start..end {
             let group = &mut groups[g];
-            for (c, cluster) in group.clusters.iter_mut().enumerate() {
-                let mut extents: BTreeMap<u64, (u64, Vec<Holder>)> = BTreeMap::new();
-                for (k, &i) in members_of[g].iter().enumerate() {
-                    if group.copies[k].cluster as usize != c {
-                        continue;
-                    }
-                    let inode = &inodes[i];
-                    let names = inode.names.len() as u64;
-                    for e in inode.extents.iter().filter(|e| e.bytenr != 0) {
-                        let entry = extents
-                            .entry(e.bytenr)
-                            .or_insert((e.disk_bytes, Vec::new()));
-                        let holder = Holder {
-                            tree: inode.candidate.tree,
-                            objectid: inode.candidate.objectid,
-                            external_names: u64::from(inode.nlink) > names,
-                            shared_leaf: e.shared_leaf,
-                        };
-                        if !entry.1.contains(&holder) {
-                            entry.1.push(holder);
-                        }
+            let mut selected =
+                vec![BTreeMap::<u64, (u64, Vec<Holder>)>::new(); group.clusters.len()];
+            for (copy, &i) in group.copies.iter().zip(&members_of[g]) {
+                let extents = &mut selected[copy.cluster as usize];
+                let inode = &inodes[i];
+                let names = inode.names.len() as u64;
+                for e in inode.extents.iter().filter(|e| e.bytenr != 0) {
+                    let entry = extents
+                        .entry(e.bytenr)
+                        .or_insert((e.disk_bytes, Vec::new()));
+                    let holder = Holder {
+                        tree: inode.candidate.tree,
+                        objectid: inode.candidate.objectid,
+                        external_names: u64::from(inode.nlink) > names,
+                        shared_leaf: e.shared_leaf,
+                    };
+                    if !entry.1.contains(&holder) {
+                        entry.1.push(holder);
                     }
                 }
+            }
+            for (cluster, extents) in group.clusters.iter_mut().zip(selected) {
                 for (bytenr, (disk_bytes, holders)) in extents {
                     let r = refs.get(&bytenr).and_then(|r| r.as_ref());
                     match classify(disk_bytes, &holders, r, &roots) {
@@ -953,8 +990,177 @@ mod tests {
                 uncertain: Some(HashSet::new()),
             },
             &mut NoStop,
+            &mut SignatureCache::default(),
         )
         .unwrap()
+    }
+
+    fn legacy_signatures<S: MetadataSource + ?Sized>(
+        source: &mut S,
+        layout: &Layout,
+        inodes: &[Inode],
+        valid: &[bool],
+        boundary: &mut dyn BatchBoundary,
+        searches: &mut u64,
+    ) -> Result<Vec<Signature>, WalkError> {
+        let mut by_layout = HashMap::new();
+        inodes
+            .iter()
+            .zip(valid)
+            .map(|(inode, fresh)| {
+                if !fresh {
+                    return Ok(Signature::Changed);
+                }
+                if let Some(&known) = by_layout.get(&inode.extents) {
+                    return Ok(known);
+                }
+                let s = signature(source, layout, inode, boundary, searches)?;
+                by_layout.insert(inode.extents.clone(), s);
+                Ok(s)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn progressive_results_match_legacy_groups_and_accounting() {
+        for mut fixture in [fixture(), fixture_with(b"abcedfghij", false)] {
+            let mut optimized = run(&mut fixture);
+            let legacy = analyze_with(
+                &mut fixture.source,
+                &mut &fixture.report,
+                Inputs {
+                    mount: b"/v",
+                    candidates: fixture.candidates.clone(),
+                    candidates_truncated: false,
+                    subvolumes: &SubvolumeSet::default(),
+                    layout: Layout::new(4096, 16384, 4),
+                    uncertain: Some(HashSet::new()),
+                },
+                &mut NoStop,
+                legacy_signatures,
+            )
+            .unwrap();
+            optimized.csum_searches = legacy.csum_searches;
+            assert_eq!(optimized, legacy);
+        }
+    }
+
+    #[test]
+    fn progressive_signatures_reduce_searches_and_fixture_leaves_and_reuse_cache() {
+        use crate::btrfs::source::{RawBatch, SourceError};
+        use crate::btrfs::walk::testing::FakeSource;
+        struct LeafCounts {
+            tree: FakeSource,
+            leaves: u32,
+        }
+        impl MetadataSource for LeafCounts {
+            fn search(&mut self, range: &SearchRange) -> Result<RawBatch<'_>, SourceError> {
+                let batch = self.tree.search(range)?;
+                // The fixture places one generated checksum item in each mock leaf.
+                self.leaves += batch.nr_items;
+                Ok(batch)
+            }
+        }
+        let mut items = Vec::new();
+        let inodes: Vec<_> = (0..12)
+            .map(|i| {
+                let bytenr = (1 << 30) + (if i == 2 { 1 } else { i }) * 64 * MIB;
+                if i != 2 {
+                    let seed = if i < 2 { 1 } else { i as u32 + 10 };
+                    items.extend(csum_items(bytenr, (SIZE / 4096) as u32, seed, 512));
+                }
+                Inode {
+                    candidate: Candidate {
+                        tree: 5,
+                        objectid: i,
+                        size: SIZE,
+                        flags: 0,
+                        first_block: bytenr,
+                    },
+                    names: Vec::new(),
+                    excluded: false,
+                    nlink: 1,
+                    mtime: 0,
+                    stamp: Default::default(),
+                    generation: 1,
+                    transid: 1,
+                    extents: vec![FileExtent {
+                        file_offset: 0,
+                        bytenr,
+                        disk_bytes: SIZE,
+                        generation: 21,
+                        offset: 0,
+                        len: SIZE,
+                        prealloc: false,
+                        compressed: false,
+                        shared_leaf: i == 2,
+                    }],
+                }
+            })
+            .collect();
+        let layout = Layout::new(4096, 16384, 4);
+        let run = |source: &mut LeafCounts, cache: &mut SignatureCache, inodes: &[Inode]| {
+            signatures::read(
+                source,
+                &layout,
+                inodes,
+                &[true; 12],
+                &mut NoStop,
+                &mut 0,
+                cache,
+            )
+            .unwrap()
+        };
+        let mut legacy_source = LeafCounts {
+            tree: FakeSource::new(items.clone(), 3),
+            leaves: 0,
+        };
+        let old = legacy_signatures(
+            &mut legacy_source,
+            &layout,
+            &inodes,
+            &[true; 12],
+            &mut NoStop,
+            &mut 0,
+        )
+        .unwrap();
+        let mut source = LeafCounts {
+            tree: FakeSource::new(items, 3),
+            leaves: 0,
+        };
+        let mut cache = SignatureCache::default();
+        let optimized = run(&mut source, &mut cache, &inodes);
+        assert_eq!(optimized[..3], old[..3]);
+        assert_eq!(optimized[3..], [Signature::Distinct; 9]);
+        assert_eq!(
+            (legacy_source.tree.calls.len(), legacy_source.leaves),
+            (60, 120)
+        );
+        assert_eq!((source.tree.calls.len(), source.leaves), (32, 31));
+        let dir = std::env::temp_dir().join(format!("reclaim-signatures-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("signatures");
+        cache
+            .write(&mut std::fs::File::create(&path).unwrap())
+            .unwrap();
+        let mut warm = SignatureCache::open(&path);
+        source.tree.calls.clear();
+        source.leaves = 0;
+        assert_eq!(run(&mut source, &mut warm, &inodes), optimized);
+        assert_eq!((source.tree.calls.len(), source.leaves), (0, 0));
+
+        let mut changed = inodes;
+        changed[0].extents[0].generation += 1;
+        run(&mut source, &mut SignatureCache::open(&path), &changed);
+        assert!(!source.tree.calls.is_empty());
+        assert!(
+            source
+                .tree
+                .calls
+                .iter()
+                .all(|range| range.max.offset < changed[1].extents[0].bytenr)
+        );
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     fn paths(g: &Group) -> Vec<String> {

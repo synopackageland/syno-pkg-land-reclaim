@@ -87,7 +87,10 @@
     "one": "체크섬으로 비교할 수 없는 사본 {count}개는 표시되지 않습니다",
     "other": "체크섬으로 비교할 수 없는 사본 {count}개는 표시되지 않습니다"
   },
-  "duplicates.analysis.running": "중복 항목을 찾는 중입니다. 큰 볼륨에서는 몇 분 걸릴 수 있습니다",
+  "duplicates.analysis.cancel": "분석 취소",
+  "duplicates.analysis.cancelTitle": "중복 항목 분석을 취소하시겠습니까?",
+  "duplicates.analysis.mode": "분석 모드",
+  "duplicates.analysis.running": "중복 항목 분석 중",
   "duplicates.analysis.stale": "이 결과는 최신 스캔 이전의 것입니다. 다시 분석하여 업데이트하세요",
   "duplicates.analysis.again": "다시 분석",
   "duplicates.analysis.failed": "중복 항목 찾기를 시작할 수 없습니다",

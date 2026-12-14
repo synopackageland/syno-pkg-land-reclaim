@@ -41,6 +41,7 @@
   "common.volumePicker.label": "Volume",
   "common.errorCode": "{message} (error code: {code})",
   "common.notes": "Notes ({count})",
+  "common.job.kind.duplicates-analyze": "Duplicate analysis",
   "common.job.kind.cleanup-plan": "Cleanup planning",
   "common.job.kind.rootfs-plan": "System cleanup planning",
   "common.job.planning.cancelBody": "Stop preparing this plan? No cleanup will be started",

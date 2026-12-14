@@ -128,8 +128,8 @@ export async function setPreferredShares(volume: string, shares: string[]) {
 }
 
 /** Starts the volume's duplicate analysis, or joins the one that runs. */
-export async function analyze(volume: string) {
-  return api('duplicates.analyze', { volume })
+export async function analyze(volume: string, mode?: 'gentle' | 'fast') {
+  return api('duplicates.analyze', { volume, ...(mode && { mode }) })
 }
 
 /** Whether a finished analysis job failed because the volume has no duplicate data, e.g. a report from before candidates were recorded. */

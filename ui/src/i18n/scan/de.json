@@ -38,6 +38,7 @@
   "scan.paused.reason.resource_limit": "Angehalten: Speicherlimit erreicht (weniger freigegebene Ordner scannen)",
   "scan.paused.reason.runtime_limit": "Zeitlimit erreicht",
   "scan.paused.restartHint": "Geänderte Ordner werden möglicherweise erneut gelesen; der Fortschritt anderer Ordner bleibt erhalten",
+  "scan.phase.analyze": "Duplikate analysieren",
   "scan.phase.aggregate": "Ordner und Schnappschüsse zählen",
   "scan.phase.discover": "Subvolumes und Schnappschüsse finden",
   "scan.phase.publish": "Ergebnisse speichern und abgleichen",

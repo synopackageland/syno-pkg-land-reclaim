@@ -112,7 +112,7 @@ export interface Methods {
   'rootfs.apply': { params: { plan_id: string; confirm_no_restore: true }; result: DetachDocument | RootfsApplyDocument }
   'rootfs.history': { params: NoParams; result: RootfsHistoryDocument }
   /** A planning job; a second request for the volume joins the running one. */
-  'duplicates.analyze': { params: VolumeParam; result: DetachDocument }
+  'duplicates.analyze': { params: VolumeParam & { mode?: ScanMode }; result: DetachDocument }
   'duplicates.scope': {
     params: VolumeParam & { path?: PathParam; list?: DuplicateList; category?: DuplicateCategory; offset?: number; limit?: number }
     result: DuplicateScopeDocument

@@ -38,6 +38,7 @@
   "scan.paused.reason.resource_limit": "一時停止: メモリ上限に達しました（共有フォルダを減らしてスキャンしてください）",
   "scan.paused.reason.runtime_limit": "時間上限に達しました",
   "scan.paused.restartHint": "変更されたフォルダーは再読み取りされる場合があります。他のフォルダーの進捗は保持されます",
+  "scan.phase.analyze": "重複を分析",
   "scan.phase.aggregate": "フォルダとスナップショットを集計",
   "scan.phase.discover": "サブボリュームとスナップショットを検索",
   "scan.phase.publish": "結果を保存して照合",

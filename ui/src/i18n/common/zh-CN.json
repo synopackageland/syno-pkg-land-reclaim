@@ -41,6 +41,7 @@
   "common.volumePicker.label": "存储空间",
   "common.errorCode": "{message}（错误码：{code}）",
   "common.notes": "附注（{count}）",
+  "common.job.kind.duplicates-analyze": "重复内容分析",
   "common.job.kind.cleanup-plan": "规划清理",
   "common.job.kind.rootfs-plan": "系统清理规划",
   "common.job.planning.cancelBody": "停止准备此计划？不会开始执行清理",

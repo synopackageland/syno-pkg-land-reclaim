@@ -5,6 +5,7 @@ import { API_ERROR_CODES } from '@/api/errors'
 import type { Message } from '@synopackageland/sdk'
 import { catalogFiles, catalogs, keyPrefix } from './catalogs'
 import { NOTICE_CODES } from '@/pages/Explore/entryNotes'
+import { PHASE_LABELS, phaseLabelKey } from '@/components/scanProgress'
 
 // Every locale the DSM UI language can select.
 const LOCALES = ['en', 'zh-TW', 'zh-CN', 'ja', 'ko', 'de', 'fr', 'es', 'it'] as const
@@ -24,6 +25,15 @@ const textOf = (message: Message | undefined) => (typeof message === 'object' ? 
 const placeholdersOf = (message: Message | undefined) => [...new Set([...textOf(message).matchAll(/\{(\w+)\}/g)].map(match => match[1]))].sort()
 
 describe('message files', () => {
+  it.each(LOCALES)('%s supplies text for every progress phase', lang => {
+    for (const phase of [...PHASE_LABELS, 'snapshots', 'future-phase']) {
+      const key = phaseLabelKey(phase)
+      const message = textOf(catalogFiles[lang].scan[key]).trim()
+      expect(message, key).not.toBe('')
+      expect(message).not.toBe(key)
+    }
+  })
+
   it.each(Object.entries(catalogFiles).flatMap(([lang, files]) => Object.entries(files).map(([name, messages]) => [lang, name, messages] as const)))(
     '%s/%s.json only holds its own prefix',
     (_lang, name, messages) => {

@@ -38,6 +38,7 @@
   "scan.paused.reason.resource_limit": "En pause : limite de mémoire atteinte (analysez moins de dossiers partagés)",
   "scan.paused.reason.runtime_limit": "Limite de temps atteinte",
   "scan.paused.restartHint": "Les dossiers modifiés peuvent être relus ; les autres conservent leur progression",
+  "scan.phase.analyze": "Analyser les doublons",
   "scan.phase.aggregate": "Compter les dossiers et les instantanés",
   "scan.phase.discover": "Rechercher les sous-volumes et les instantanés",
   "scan.phase.publish": "Enregistrer les résultats et réconcilier",

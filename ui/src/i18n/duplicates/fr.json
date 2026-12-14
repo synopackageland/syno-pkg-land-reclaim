@@ -88,7 +88,10 @@
     "one": "{count} copie n'a pas pu être comparée par somme de contrôle et n'est pas listée",
     "other": "{count} copies n'ont pas pu être comparées par somme de contrôle et ne sont pas listées"
   },
-  "duplicates.analysis.running": "Recherche des doublons. Cela peut prendre quelques minutes sur un grand volume",
+  "duplicates.analysis.cancel": "Annuler l’analyse",
+  "duplicates.analysis.cancelTitle": "Annuler l’analyse des doublons ?",
+  "duplicates.analysis.mode": "Mode d’analyse",
+  "duplicates.analysis.running": "Analyse des doublons en cours",
   "duplicates.analysis.stale": "Ces résultats datent d'avant la dernière analyse. Analysez de nouveau pour les mettre à jour",
   "duplicates.analysis.again": "Analyser de nouveau",
   "duplicates.analysis.failed": "Impossible de lancer la recherche des doublons",

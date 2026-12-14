@@ -88,7 +88,10 @@
     "one": "{count} Kopie ließ sich nicht per Prüfsumme vergleichen und wird nicht aufgeführt",
     "other": "{count} Kopien ließen sich nicht per Prüfsumme vergleichen und werden nicht aufgeführt"
   },
-  "duplicates.analysis.running": "Duplikate werden gesucht. Auf einem großen Volume kann das einige Minuten dauern",
+  "duplicates.analysis.cancel": "Analyse abbrechen",
+  "duplicates.analysis.cancelTitle": "Duplikatanalyse abbrechen?",
+  "duplicates.analysis.mode": "Analysemodus",
+  "duplicates.analysis.running": "Duplikate werden analysiert",
   "duplicates.analysis.stale": "Diese Ergebnisse stammen von vor dem letzten Scan. Erneut analysieren, um sie zu aktualisieren",
   "duplicates.analysis.again": "Erneut analysieren",
   "duplicates.analysis.failed": "Die Suche nach Duplikaten konnte nicht gestartet werden",

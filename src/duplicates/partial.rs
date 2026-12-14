@@ -798,6 +798,7 @@ mod tests {
                     uncertain: Some(HashSet::new()),
                 },
                 &mut NoStop,
+                &mut super::super::analysis::SignatureCache::default(),
             )
             .unwrap();
             a.mount = b"/v".to_vec();

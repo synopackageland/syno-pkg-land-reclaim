@@ -87,7 +87,10 @@
     "one": "{count} 個のコピーはチェックサムで比較できず、表示されていません",
     "other": "{count} 個のコピーはチェックサムで比較できず、表示されていません"
   },
-  "duplicates.analysis.running": "重複を検索しています。大きなボリュームでは数分かかることがあります",
+  "duplicates.analysis.cancel": "分析をキャンセル",
+  "duplicates.analysis.cancelTitle": "重複分析をキャンセルしますか？",
+  "duplicates.analysis.mode": "分析モード",
+  "duplicates.analysis.running": "重複を分析中",
   "duplicates.analysis.stale": "この結果は最新のスキャンより前のものです。再分析して更新してください",
   "duplicates.analysis.again": "再分析",
   "duplicates.analysis.failed": "重複の検索を開始できませんでした",

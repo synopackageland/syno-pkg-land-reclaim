@@ -38,6 +38,7 @@
   "scan.paused.reason.resource_limit": "記憶體不足，已暫停（請少選幾個共用資料夾）",
   "scan.paused.reason.runtime_limit": "已達時間上限",
   "scan.paused.restartHint": "有變更的資料夾可能會重新讀取；其他資料夾的進度會保留",
+  "scan.phase.analyze": "分析重複內容",
   "scan.phase.aggregate": "統計資料夾與快照",
   "scan.phase.discover": "找出子磁碟區與快照",
   "scan.phase.publish": "儲存結果並與儲存空間管理員核對用量",

@@ -41,6 +41,7 @@
   "common.volumePicker.label": "Volume",
   "common.errorCode": "{message} (code d'erreur : {code})",
   "common.notes": "Remarques ({count})",
+  "common.job.kind.duplicates-analyze": "Analyse des doublons",
   "common.job.kind.cleanup-plan": "Planification du nettoyage",
   "common.job.kind.rootfs-plan": "Planification du nettoyage système",
   "common.job.planning.cancelBody": "Arrêter la préparation de ce plan ? Aucun nettoyage ne sera lancé",

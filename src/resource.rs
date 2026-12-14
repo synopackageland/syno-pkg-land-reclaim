@@ -25,7 +25,7 @@ const MAX_NICE: i32 = 19;
 )]
 #[serde(rename_all = "lowercase")]
 pub enum Profile {
-    /// Gentle on a busy NAS without waiting: nice +10, idle I/O, one leaf read at a time.
+    /// Gentle on a busy NAS: nice +10, idle I/O, one leaf read at a time.
     #[default]
     Low,
     /// Unpaced at inherited priority, with the footprint of `low`.

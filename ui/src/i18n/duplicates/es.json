@@ -88,7 +88,10 @@
     "one": "{count} copia no se pudo comparar por suma de comprobación y no aparece",
     "other": "{count} copias no se pudieron comparar por suma de comprobación y no aparecen"
   },
-  "duplicates.analysis.running": "Buscando duplicados. Puede tardar unos minutos en un volumen grande",
+  "duplicates.analysis.cancel": "Cancelar análisis",
+  "duplicates.analysis.cancelTitle": "¿Cancelar el análisis de duplicados?",
+  "duplicates.analysis.mode": "Modo de análisis",
+  "duplicates.analysis.running": "Analizando duplicados",
   "duplicates.analysis.stale": "Estos resultados son anteriores al último análisis. Analice de nuevo para actualizarlos",
   "duplicates.analysis.again": "Analizar de nuevo",
   "duplicates.analysis.failed": "No se pudo iniciar la búsqueda de duplicados",

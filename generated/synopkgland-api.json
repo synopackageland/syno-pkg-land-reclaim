@@ -4,7 +4,7 @@
   "payload": {
     "package": {
       "id": "SynoReclaim",
-      "version": "0.1.1-1678",
+      "version": "0.1.1-1679",
       "displayName": "Syno Reclaim"
     },
     "aliases": [
@@ -10549,6 +10549,14 @@
                 "/volume1"
               ],
               "pattern": "^/volume[0-9]+$"
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "gentle",
+                "fast"
+              ],
+              "description": "Gentle (default) yields to foreground I/O. Fast runs without I/O pacing."
             }
           },
           "required": [
@@ -25852,5 +25860,5 @@
       }
     }
   },
-  "sha256": "3f49d5a5456a7c0f227795f9762785743761e4841bc6892d49582956098431aa"
+  "sha256": "1b88cf593685985a49340a579dc4d14a0479f51ea693d458f17908d2847da12e"
 }

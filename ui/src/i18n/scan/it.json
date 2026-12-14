@@ -38,6 +38,7 @@
   "scan.paused.reason.resource_limit": "In pausa: limite di memoria raggiunto (analizza meno cartelle condivise)",
   "scan.paused.reason.runtime_limit": "Limite di tempo raggiunto",
   "scan.paused.restartHint": "Le cartelle modificate potrebbero essere rilette; le altre mantengono i progressi",
+  "scan.phase.analyze": "Analizzare i duplicati",
   "scan.phase.aggregate": "Conta cartelle e snapshot",
   "scan.phase.discover": "Trova sottovolumi e snapshot",
   "scan.phase.publish": "Salva i risultati e riconcilia",

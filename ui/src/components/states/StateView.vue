@@ -6,7 +6,7 @@ import { computed, type Component } from 'vue'
 import { Button, Callout, EmptyState } from '@synopackageland/ui'
 import { HardDrive, PackageX, ScanSearch, ShieldAlert } from '@lucide/vue'
 import { code, formatCount, formatDuration, joinParts, locale, t } from '@/i18n'
-import { normalizedPhase, scanJobOnVolume } from '@/components/scanProgress'
+import { phaseLabelKey, scanJobOnVolume } from '@/components/scanProgress'
 import { isActiveJob } from '@/stores/jobStates'
 import { jobs } from '@/stores/jobs'
 import { navigate } from '@/stores/nav'
@@ -49,7 +49,10 @@ const scanJob = computed(() =>
 )
 const scanBody = computed(() => {
   const progress = scanJob.value?.progress
-  return joinParts([t('scan.progress.items', { entries: formatCount(progress?.entries) }), progress?.phase ? t(`scan.phase.${normalizedPhase(progress.phase)}`) : ''], locale)
+  return joinParts([
+    progress?.entries == null ? '' : t('scan.progress.items', { entries: formatCount(progress.entries) }),
+    progress?.phase ? t(phaseLabelKey(progress.phase)) : '',
+  ], locale)
 })
 
 const view = computed(() => VIEWS[props.kind]())

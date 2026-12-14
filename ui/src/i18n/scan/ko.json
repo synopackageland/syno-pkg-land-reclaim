@@ -38,6 +38,7 @@
   "scan.paused.reason.resource_limit": "일시 중지: 메모리 한도에 도달했습니다(공유 폴더를 줄여 스캔하세요)",
   "scan.paused.reason.runtime_limit": "시간 한도에 도달했습니다",
   "scan.paused.restartHint": "변경된 폴더는 다시 읽을 수 있으며 다른 폴더의 진행 상황은 유지됩니다",
+  "scan.phase.analyze": "중복 항목 분석",
   "scan.phase.aggregate": "폴더 및 스냅샷 집계",
   "scan.phase.discover": "하위 볼륨 및 스냅샷 찾기",
   "scan.phase.publish": "결과 저장 및 조정",

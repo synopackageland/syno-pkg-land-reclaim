@@ -41,6 +41,7 @@
   "common.volumePicker.label": "Volume",
   "common.errorCode": "{message} (Fehlercode: {code})",
   "common.notes": "Hinweise ({count})",
+  "common.job.kind.duplicates-analyze": "Duplikatanalyse",
   "common.job.kind.cleanup-plan": "Bereinigung planen",
   "common.job.kind.rootfs-plan": "Planung der Systembereinigung",
   "common.job.planning.cancelBody": "Vorbereitung dieses Plans stoppen? Es wird keine Bereinigung gestartet",

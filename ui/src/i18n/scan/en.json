@@ -38,6 +38,7 @@
   "scan.paused.reason.resource_limit": "Paused: memory limit reached (scan fewer shared folders)",
   "scan.paused.reason.runtime_limit": "Time limit reached",
   "scan.paused.restartHint": "Changed folders may be reread; other folders keep their progress",
+  "scan.phase.analyze": "Analyzing duplicates",
   "scan.phase.aggregate": "Count folders and snapshots",
   "scan.phase.discover": "Find subvolumes and snapshots",
   "scan.phase.publish": "Save results and check usage with Storage Manager",

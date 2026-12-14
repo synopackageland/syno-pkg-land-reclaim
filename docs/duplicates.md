@@ -48,9 +48,27 @@ cargo test --release --lib -- --ignored duplicate_candidates_cost --nocapture
 
 `synoreclaim duplicates analyze VOLUME` runs as its own job. It uses the newest
 whole-volume report and its `.srcand` sidecar, reads metadata only, and saves
-the result beside the report as `<report>.srdup`: private JSON, replaced
-atomically. A new scan does not run it. Until the analysis runs again, the
-answers say `stale` and show the older result.
+the result beside the report as `<report>.srdup` with an atomic replacement.
+A new scan can reuse scan units to build its own report and candidate sidecar.
+The Duplicates page continues showing previous results as stale until an
+analysis of the new report finishes. An analysis already running keeps the
+report it opened. The Duplicates page starts analysis on request, and saving
+changed preferred shares in Settings requests one when the results need
+recalculation. Requests for the same volume join its queued or running
+analysis and use the profile of that job.
+
+Gentle (`--profile low`) is the default. It requests low CPU and idle I/O
+priority, samples the busiest device under the Btrfs volume via
+`/proc/diskstats`, and yields at metadata-read boundaries. It pauses reads at
+75% utilization or an average outstanding queue of one, resamples every
+250 ms, and caps estimated reads at 8 MiB/s when the device is lightly loaded,
+2 MiB/s at moderate load and 1 MiB/s when counters are unavailable. This
+follows [Btrfs scrub's use of explicit per-device bandwidth limits](https://btrfs.readthedocs.io/en/latest/btrfs-scrub.html).
+The cap accounts for returned metadata, charges at least one node per tree
+lookup and also observes process-attributed reads when available. The kernel
+controls how much physical I/O a single ioctl issues. Cancel is checked
+throughout the waits in slices of at most 50 ms. Fast leaves I/O unpaced.
+While either profile runs, the interface shows elapsed time.
 
 The `.srdup` holds what the pages read (format 4). The identities that only
 `cleanup.plan` needs (each folder member's folder identities and file stamps)
@@ -102,21 +120,30 @@ results therefore change the binding at once.
    - it is no longer a regular file;
    - it has inline data.
 
-   Otherwise its data checksums come from the checksum tree. The search starts
-   one leaf item's reach before each extent; the checksum size comes from
-   `BTRFS_IOC_FS_INFO` on 5.5+ kernels and is CRC-32C (4 bytes) before that.
-   The signature is SHA-256 over these values:
+   Identical extent layouts share one lookup. A shared first block alone
+   proves only that the copies share that block. A signature over the first
+   64 logical sectors eliminates unique prefixes within each size group.
+   The remaining layouts get a full signature to confirm matches. Both
+   passes sort the needed checksum ranges by physical address and coalesce
+   nearby reads. The search starts one leaf item's reach before each range.
+   The checksum size comes from `BTRFS_IOC_FS_INFO` on newer kernels and
+   defaults to CRC-32C (4 bytes). Full signatures retain the original SHA-256
+   inputs:
    - the size;
    - for each 4 KiB sector in file order: a data byte and its checksum, or a
      zero byte for a hole or a preallocated range.
 
-   Copies with the same extent layout (clones) reuse one signature. A copy is
-   `unchecked` and is never grouped in two cases:
-   - `nodatasum` (NOCOW) data, or a sector without a checksum;
-   - a compressed extent.
+   A private, bounded signature sidecar per filesystem reuses positive
+   checksums and digests across reports. Keys include the allocation generation,
+   disk extent and range lengths and addresses, and the checksum layout.
+   A changed allocation is read again. Current inode and extent items still
+   determine each file's eligibility, stamps and layout. A missing or damaged
+   cache triggers ordinary reads.
 
-   `unchecked` counts such files only when another copy of their size exists.
-   No file data is read, so P1 cannot check them.
+   A copy with `nodatasum`, compressed extents, or missing checksums in the
+   ranges examined is unchecked. A file eliminated by its prefix needs no
+   suffix read, so missing suffix checksums on these files are outside the
+   unchecked count. A confirmed group always has complete checksum coverage.
 4. **Groups and clusters.** Copies with the same size and signature form a
    group of two or more. Copies that share any extent form one *cluster*
    (clones). A group's id is the first 16 bytes of its signature in hex, so it
@@ -124,7 +151,9 @@ results therefore change the binding at once.
 5. **What a cluster frees.** Every extent of a cluster is judged against the
    extent tree with `model::accounting::classify`, the normal accounting. The
    cluster's copies are the selection; other subvolumes are classified as the
-   scan classifies them.
+   scan classifies them. Scan reports retain per-node totals for different
+   selections. Exact duplicate cleanup needs live back-references for the
+   selected copy holders, including clones created after the scan.
    - Reclaimable bytes count as `free`.
    - Bytes held only by snapshots (or snapshot-shared leaves) count as
      `later`: they free when those snapshots rotate.
