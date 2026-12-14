@@ -88,7 +88,10 @@
     "one": "{count} copy couldn't be compared by checksums and isn't listed",
     "other": "{count} copies couldn't be compared by checksums and aren't listed"
   },
-  "duplicates.analysis.running": "Finding duplicates. This can take a few minutes on a large volume",
+  "duplicates.analysis.cancel": "Cancel analysis",
+  "duplicates.analysis.cancelTitle": "Cancel duplicate analysis?",
+  "duplicates.analysis.mode": "Analysis mode",
+  "duplicates.analysis.running": "Analyzing duplicates",
   "duplicates.analysis.stale": "These results are from before the latest scan. Analyze again to update them",
   "duplicates.analysis.again": "Analyze again",
   "duplicates.analysis.failed": "Could not start finding duplicates",

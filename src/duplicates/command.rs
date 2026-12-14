@@ -1,13 +1,14 @@
 //! `synoreclaim duplicates …`: the analysis job and the answers the
 //! WebAPI gives from it (docs/duplicates.md "Commands").
 
-use super::analysis::{self, Inputs, ReportFile};
+use super::analysis::{self, Inputs, ReportFile, SignatureCache};
 use super::candidates;
 use super::csum::Layout;
 use super::model::{
     self, Amount, Analysis, Category, Cluster, Decisions, Member, Reason, Role, Settings, Tally,
     Unchecked, View,
 };
+use super::pacing::{AnalysisIo, AnalysisSource, check_cancel};
 use super::stamps;
 use crate::btrfs::live::{LiveSource, OpenTarget};
 use crate::btrfs::walk::{BatchBoundary, StopReason};
@@ -15,6 +16,7 @@ use crate::document::{Completion, Envelope};
 use crate::output::{JsonPath, TargetError};
 use crate::report::Header;
 use crate::resolve::{Environment, fsid_text};
+use crate::resource::{Profile, apply_profile};
 use crate::state::{self, Store};
 use crate::target::Scope;
 use crate::time::{rfc3339, unix_seconds};
@@ -215,6 +217,7 @@ struct Volume {
     mount: Vec<u8>,
     fsid: String,
     report: Option<(PathBuf, Header)>,
+    source: PathBuf,
 }
 
 fn volume(path: &Path, state_dir: &Path) -> Result<Volume, Failure> {
@@ -244,6 +247,7 @@ fn volume(path: &Path, state_dir: &Path) -> Result<Volume, Failure> {
         mount,
         fsid,
         report,
+        source: found.primary.source.clone(),
     })
 }
 
@@ -287,7 +291,17 @@ struct Stats {
 }
 
 /// `duplicates analyze VOLUME`: the analysis job.
-pub fn analyze(volume_path: &Path, json: bool, state_dir: &Path) -> Result<i32, Failure> {
+pub fn analyze(
+    volume_path: &Path,
+    profile: Profile,
+    json: bool,
+    state_dir: &Path,
+) -> Result<i32, Failure> {
+    let scheduling = apply_profile(profile);
+    for warning in scheduling.warnings {
+        eprintln!("synoreclaim: warning: {warning}");
+    }
+    let stop = crate::sys::install_stop_handlers()?;
     let started = SystemTime::now();
     let mut doc = AnalyzeDocument {
         envelope: Envelope::new("duplicates-analyze", started),
@@ -304,7 +318,8 @@ pub fn analyze(volume_path: &Path, json: bool, state_dir: &Path) -> Result<i32, 
         let (report, header) = v
             .report
             .ok_or("no volume report: run a scan of the whole volume first")?;
-        let (list, complete) = candidates::read(&report, MAX_CANDIDATES)
+        let io = AnalysisIo::new(profile == Profile::Low, &v.fsid, &v.source, stop);
+        let (list, complete) = candidates::read(&report, MAX_CANDIDATES, |file| io.reader(file))
             .map_err(|e| format!("the report has no duplicate candidates ({e}): run a new scan"))?;
         let target = OpenTarget::open(volume_path).map_err(|e| e.to_string())?;
         let info = crate::sys::fs_info(target.file.as_fd()).map_err(|e| e.to_string())?;
@@ -313,14 +328,21 @@ pub fn analyze(volume_path: &Path, json: bool, state_dir: &Path) -> Result<i32, 
             .flatten()
             .unwrap_or(4);
         let layout = Layout::new(info.sectorsize, info.nodesize, usize::from(csum_size));
-        let mut source = LiveSource::new(target.file, 1 << 20);
-        let stop = crate::sys::install_stop_handlers().map_err(|e| e.to_string())?;
+        let source = LiveSource::new(target.file, profile.settings().search_buffer);
+        let mut source = AnalysisSource {
+            source,
+            io: &io,
+            nodesize: info.nodesize,
+        };
         let mut boundary = Stop(stop);
+        let cache_dir = settings_dir(state_dir);
+        let cache_name = format!("{}.srsig", v.fsid);
+        let mut cache = SignatureCache::open(&cache_dir.join(&cache_name));
         let subvolumes = crate::btrfs::subvolume::discover(&mut source, &mut boundary)
             .map_err(|e| e.to_string())?;
         let mut analysis = analysis::analyze(
             &mut source,
-            &mut ReportFile(report.clone()),
+            &mut ReportFile(&report, &io),
             Inputs {
                 mount: &v.mount,
                 candidates: list,
@@ -334,6 +356,7 @@ pub fn analyze(volume_path: &Path, json: bool, state_dir: &Path) -> Result<i32, 
                     .map(|trees| trees.iter().copied().collect()),
             },
             &mut boundary,
+            &mut cache,
         )
         .map_err(|e| e.to_string())?;
         analysis.report_job_id = header.job_id.clone();
@@ -341,7 +364,13 @@ pub fn analyze(volume_path: &Path, json: bool, state_dir: &Path) -> Result<i32, 
         analysis.analyzed_at = unix_seconds(SystemTime::now());
         let settings = load_settings(state_dir, &v.fsid).map_err(|e| e.to_string())?;
         analysis.retally(&settings);
+        check_cancel(stop).map_err(|e| e.to_string())?;
         save_results(&report, &mut analysis).map_err(|e| e.to_string())?;
+        let cached = state::private_dir(&cache_dir, crate::sys::effective_uid())
+            .and_then(|()| state::replace_file(&cache_dir, &cache_name, |out| cache.write(out)));
+        if let Err(error) = cached {
+            eprintln!("synoreclaim: warning: duplicate signature cache not updated: {error}");
+        }
         Ok(analysis)
     })();
     match result {

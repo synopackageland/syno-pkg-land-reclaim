@@ -38,6 +38,7 @@
   "scan.paused.reason.resource_limit": "En pausa: se alcanzó el límite de memoria (escanee menos carpetas compartidas)",
   "scan.paused.reason.runtime_limit": "Se alcanzó el límite de tiempo",
   "scan.paused.restartHint": "Las carpetas modificadas pueden volver a leerse; las demás conservan su progreso",
+  "scan.phase.analyze": "Analizar duplicados",
   "scan.phase.aggregate": "Contar carpetas e instantáneas",
   "scan.phase.discover": "Buscar subvolúmenes e instantáneas",
   "scan.phase.publish": "Guardar resultados y reconciliar",

@@ -357,9 +357,10 @@ fn duplicates(command: crate::cli::DuplicatesCommand) -> Result<i32, Box<dyn std
     match command {
         D::Analyze {
             volume,
+            profile,
             json,
             state,
-        } => dup::analyze(&volume, json, &state.state_dir),
+        } => dup::analyze(&volume, profile, json, &state.state_dir),
         D::Scope {
             volume,
             path,

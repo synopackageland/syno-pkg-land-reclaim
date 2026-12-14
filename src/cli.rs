@@ -401,6 +401,9 @@ pub enum DuplicatesCommand {
     Analyze {
         #[arg(value_parser = OsStringValueParser::new().try_map(non_empty_path))]
         volume: PathBuf,
+        /// Low yields to foreground I/O and limits metadata throughput.
+        #[arg(long, value_enum, default_value_t = Profile::Low)]
+        profile: Profile,
         #[arg(long)]
         json: bool,
         #[command(flatten)]

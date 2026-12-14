@@ -41,6 +41,7 @@
   "common.volumePicker.label": "ボリューム",
   "common.errorCode": "{message}（エラーコード：{code}）",
   "common.notes": "注記（{count}）",
+  "common.job.kind.duplicates-analyze": "重複分析",
   "common.job.kind.cleanup-plan": "クリーンアップの計画",
   "common.job.kind.rootfs-plan": "システムクリーンアップ計画",
   "common.job.planning.cancelBody": "この計画の準備を停止しますか？クリーンアップは開始されません",

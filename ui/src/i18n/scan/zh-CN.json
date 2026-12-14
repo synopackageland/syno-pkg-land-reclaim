@@ -38,6 +38,7 @@
   "scan.paused.reason.resource_limit": "已暂停：已达内存上限（请扫描更少的共享文件夹）",
   "scan.paused.reason.runtime_limit": "已达时间上限",
   "scan.paused.restartHint": "有更改的文件夹可能会重新读取；其他文件夹的进度会保留",
+  "scan.phase.analyze": "分析重复内容",
   "scan.phase.aggregate": "统计文件夹与快照",
   "scan.phase.discover": "查找子卷与快照",
   "scan.phase.publish": "保存结果并核对",

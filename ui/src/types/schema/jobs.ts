@@ -10,7 +10,14 @@ export type SynoreclaimJobsResultV1 = Envelope & {
     /**
      * What the job runs: scan, planning, system report or apply. Non-scan jobs have no scan scope, units or scan progress.
      */
-    kind: 'scan' | 'cleanup-apply' | 'rootfs-apply' | 'cleanup-plan' | 'rootfs-plan' | 'rootfs-report'
+    kind:
+      | 'scan'
+      | 'cleanup-apply'
+      | 'rootfs-apply'
+      | 'cleanup-plan'
+      | 'rootfs-plan'
+      | 'rootfs-report'
+      | 'duplicates-analyze'
     /**
      * SPEC 22.1. queued: created by scan --detach, waiting for its launcher (scan --job-id); pausing / cancelling: a running job asked to pause / cancel; interrupted: its process died while running.
      */
@@ -28,7 +35,7 @@ export type SynoreclaimJobsResultV1 = Envelope & {
     /**
      * A scan's phase; a cleanup apply job's is execute.
      */
-    phase: 'discover' | 'scan' | 'resolve-refs' | 'aggregate' | 'publish' | 'execute' | 'plan' | 'report'
+    phase: 'discover' | 'scan' | 'resolve-refs' | 'aggregate' | 'publish' | 'execute' | 'plan' | 'report' | 'analyze'
     targets: Path[]
     scope: null | ('volume' | 'path')
     /**

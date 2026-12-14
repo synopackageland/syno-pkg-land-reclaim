@@ -41,6 +41,7 @@
   "common.volumePicker.label": "볼륨",
   "common.errorCode": "{message} (오류 코드: {code})",
   "common.notes": "참고 ({count})",
+  "common.job.kind.duplicates-analyze": "중복 항목 분석",
   "common.job.kind.cleanup-plan": "정리 계획",
   "common.job.kind.rootfs-plan": "시스템 정리 계획",
   "common.job.planning.cancelBody": "이 계획 준비를 중지하시겠습니까? 정리는 시작되지 않습니다",

@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { Check } from '@lucide/vue'
 import type { Job } from '@/types'
 import { t } from '@/i18n'
-import { PHASES, progressPhaseIndex } from './scanProgress'
+import { PHASES, phaseLabelKey, progressPhaseIndex } from './scanProgress'
 
 const props = defineProps<{ job: Job; filesystem?: 'btrfs' | 'ext4' }>()
 const phases = computed<readonly string[]>(() => props.filesystem === 'ext4' ? ['scan', 'aggregate', 'publish'] : PHASES)
@@ -23,7 +23,7 @@ const finished = computed(() => ['completed', 'partial'].includes(props.job.stat
         <span v-else>{{ index + 1 }}</span>
       </span>
       <span class="phase-copy">
-        <span class="phase-name">{{ t(filesystem === 'ext4' && name === 'aggregate' ? 'scan.phase.ext4Aggregate' : `scan.phase.${name}`) }}</span>
+        <span class="phase-name">{{ t(phaseLabelKey(filesystem === 'ext4' && name === 'aggregate' ? 'ext4Aggregate' : name)) }}</span>
         <span class="phase-status">{{ finished || index < currentIndex ? t('scan.phases.done') : index === currentIndex ? t('scan.phases.current') : t('scan.phases.waiting') }}</span>
       </span>
     </li>

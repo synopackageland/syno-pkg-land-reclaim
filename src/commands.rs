@@ -2140,7 +2140,10 @@ fn job_info(jobs: &Path, job: &Job) -> JobInfo {
         plan_id: job.plan_id.clone(),
         elapsed_s: matches!(
             job.kind,
-            jobs::JobKind::CleanupPlan | jobs::JobKind::RootfsPlan | jobs::JobKind::RootfsReport
+            jobs::JobKind::CleanupPlan
+                | jobs::JobKind::RootfsPlan
+                | jobs::JobKind::RootfsReport
+                | jobs::JobKind::DuplicatesAnalyze
         )
         .then(|| {
             if job.state.is_finished() {

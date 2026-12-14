@@ -151,6 +151,16 @@ fn read_item<'a>(reader: &mut LeReader<'a>, index: u32) -> Result<Item<'a>, Batc
     })
 }
 
+/// Bytes occupied by the returned items, excluding unused result capacity.
+#[cfg(target_os = "linux")]
+pub(crate) fn used_bytes(buf: &[u8], nr_items: u32) -> Result<usize, BatchError> {
+    let mut reader = LeReader::new(buf);
+    for i in 0..nr_items {
+        read_item(&mut reader, i)?;
+    }
+    Ok(reader.position())
+}
+
 #[cfg(test)]
 pub(crate) mod testing {
     use crate::btrfs::keys::Key;

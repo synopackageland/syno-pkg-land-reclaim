@@ -427,7 +427,13 @@ pub fn argv(method: &str, params: &[u8], ctx: &Context) -> Result<Vec<OsString>,
         "job.mode" => job_mode(params, ctx)?,
         "job.resume" => job_resume(params, ctx)?,
         "job.result" => job_result(params, ctx)?,
-        "duplicates.analyze" => on_volume(&["duplicates", "analyze", "--json"], params, ctx)?,
+        "duplicates.analyze" => {
+            let p: DuplicatesAnalyzeParams = parse(params)?;
+            Argv::new(&["duplicates", "analyze", "--json"])
+                .flag("profile", p.profile().name())
+                .state_dir(ctx)
+                .operands([volume(&p.volume, ctx)?])
+        }
         "duplicates.scope" => duplicates_scope(params, ctx)?,
         "duplicates.copies" => duplicates_copies(params, ctx)?,
         "duplicates.keep" => duplicates_keep(params, ctx)?,
@@ -875,10 +881,31 @@ enum Mode {
 
 impl Mode {
     fn profile(&self) -> &'static str {
+        self.resource_profile().name()
+    }
+
+    fn resource_profile(&self) -> crate::resource::Profile {
+        use crate::resource::Profile;
         match self {
-            Mode::Fast => "fast",
-            Mode::Gentle => "low",
+            Mode::Fast => Profile::Fast,
+            Mode::Gentle => Profile::Low,
         }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct DuplicatesAnalyzeParams {
+    volume: PathParam,
+    mode: Option<Mode>,
+}
+
+impl DuplicatesAnalyzeParams {
+    pub(crate) fn profile(&self) -> crate::resource::Profile {
+        self.mode
+            .as_ref()
+            .map(Mode::resource_profile)
+            .unwrap_or_default()
     }
 }
 

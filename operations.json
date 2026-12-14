@@ -10531,6 +10531,11 @@
               "/volume1"
             ],
             "pattern": "^/volume[0-9]+$"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["gentle", "fast"],
+            "description": "Gentle (default) yields to foreground I/O. Fast runs without I/O pacing."
           }
         },
         "required": [

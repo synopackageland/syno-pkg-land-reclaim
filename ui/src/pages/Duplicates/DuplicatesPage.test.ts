@@ -419,7 +419,7 @@ describe('DuplicatesPage', () => {
     const { wrapper } = await mountDuplicates({ analysis: 'none', analyzeMs: 60_000 })
     await wrapper.get('[data-testid="duplicates-find"]').trigger('click')
     await settle()
-    expect(wrapper.get('[data-testid="duplicates-first-run"]').text()).toContain('Finding duplicates')
+    expect(wrapper.get('[data-testid="duplicates-first-run"]').text()).toContain('Analyzing duplicates')
     expect(wrapper.find('table').exists()).toBe(false)
   })
 

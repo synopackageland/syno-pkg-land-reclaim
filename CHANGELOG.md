@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1-1679 — Duplicate analysis reads less metadata
+
+- Compare checksum prefixes before full-file signatures, batch nearby checksum reads, and reuse unchanged extent signatures across analyses
+- Gentle mode is the default for duplicate analysis. It gives busy disks time for other work and shows elapsed time while the total is unknown
+- Updated root programs require administrator reapproval after upgrading
+
 ## 0.1.1-1678 — Every keeper conflict at once
 
 - Duplicates cleanup plan: when several selected groups would remove a copy you chose to keep, the plan now refuses with one `keeper_conflict` error for every pair of groups in conflict instead of only the first, so Review's "Unable to start" dialog names them all and one click takes them all out of the list before checking again. A single conflict reads as before

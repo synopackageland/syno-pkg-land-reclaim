@@ -88,7 +88,10 @@
     "one": "{count} copia non è stata confrontata tramite checksum e non è elencata",
     "other": "{count} copie non sono state confrontate tramite checksum e non sono elencate"
   },
-  "duplicates.analysis.running": "Ricerca dei duplicati in corso. Su un volume grande può richiedere alcuni minuti",
+  "duplicates.analysis.cancel": "Annulla analisi",
+  "duplicates.analysis.cancelTitle": "Annullare l’analisi dei duplicati?",
+  "duplicates.analysis.mode": "Modalità di analisi",
+  "duplicates.analysis.running": "Analisi dei duplicati in corso",
   "duplicates.analysis.stale": "Questi risultati precedono l'ultima scansione. Analizza di nuovo per aggiornarli",
   "duplicates.analysis.again": "Analizza di nuovo",
   "duplicates.analysis.failed": "Impossibile avviare la ricerca dei duplicati",

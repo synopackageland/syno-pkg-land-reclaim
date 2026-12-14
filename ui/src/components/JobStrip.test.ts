@@ -16,6 +16,20 @@ describe('JobStrip', () => {
     document.body.innerHTML = ''
   })
 
+  it('shows elapsed time for indeterminate duplicate analysis and opens its cancel dialog', async () => {
+    const job = { ...await runningJob(), kind: 'duplicates-analyze' as const, phase: 'analyze' as const, elapsed_s: 62, targets: [], progress: undefined }
+    const wrapper = mount(JobStrip, { props: { job }, attachTo: document.body })
+    try {
+      expect(wrapper.text()).toContain('Analyzing duplicates')
+      expect(wrapper.text()).toContain('1:02')
+      expect(wrapper.text()).not.toMatch(/unknown|scan\.phase\./)
+      expect(wrapper.find('[role="progressbar"]').exists()).toBe(false)
+      await wrapper.find('button').trigger('click')
+      expect(document.body.textContent).toContain('Cancel')
+      expect(document.body.textContent).not.toContain('Pause')
+    } finally { wrapper.unmount() }
+  })
+
   it('names a cleanup apply, hides scan controls and offers its progress view', async () => {
     const job = { ...await runningJob(), kind: 'cleanup-apply' as const, phase: 'execute' as const, progress: undefined }
     const wrapper = mount(JobStrip, { props: { job }, attachTo: document.body })

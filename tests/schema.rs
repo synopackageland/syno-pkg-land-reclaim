@@ -524,6 +524,21 @@ fn job_live_progress_carries_counts_and_a_previous_total() {
 }
 
 #[test]
+fn duplicate_analysis_job_has_elapsed_time_without_a_total() {
+    let schemas = Schemas::load();
+    let mut doc = golden("jobs.json");
+    let job = &mut doc["jobs"][0];
+    job["kind"] = json!("duplicates-analyze");
+    job["phase"] = json!("analyze");
+    job["state"] = json!("running");
+    job["scope"] = Value::Null;
+    job["targets"] = json!([]);
+    job["filesystems"] = json!([]);
+    job["elapsed_s"] = json!(62);
+    assert_eq!(schemas.validate("jobs", &doc), Vec::<String>::new());
+}
+
+#[test]
 fn a_cleanup_job_carries_its_kind_and_item_counts() {
     let schemas = Schemas::load();
     let mut doc = golden("jobs.json");

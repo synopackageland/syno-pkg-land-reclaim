@@ -8,5 +8,7 @@ pub mod command;
 pub mod csum;
 pub mod folders;
 pub mod model;
+#[cfg(target_os = "linux")]
+mod pacing;
 pub mod partial;
 pub mod stamps;

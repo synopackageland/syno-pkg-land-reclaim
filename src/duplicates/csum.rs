@@ -91,8 +91,7 @@ pub fn read<S: MetadataSource + ?Sized>(
 const SPAN_GAP: u64 = 1 << 20;
 
 /// The checksums of many sector-aligned ranges `(start, len)`, each like
-/// [`read`], with one search per span of ranges less than 1 MiB apart:
-/// for folders of many small files.
+/// [`read`], with one search per span of ranges close enough to share a lookup.
 pub fn read_many<S: MetadataSource + ?Sized>(
     source: &mut S,
     layout: &Layout,
@@ -117,7 +116,9 @@ pub fn read_many<S: MetadataSource + ?Sized>(
         let first = ranges[order[at]].0;
         let mut end = first + ranges[order[at]].1;
         let mut last = at + 1;
-        while last < order.len() && ranges[order[last]].0 <= end.saturating_add(SPAN_GAP) {
+        while last < order.len()
+            && ranges[order[last]].0 <= end.saturating_add(SPAN_GAP.max(layout.lookback))
+        {
             end = end.max(ranges[order[last]].0 + ranges[order[last]].1);
             last += 1;
         }
@@ -132,6 +133,8 @@ pub fn read_many<S: MetadataSource + ?Sized>(
                 ),
                 Key::new(EXTENT_CSUM_OBJECTID, EXTENT_CSUM_KEY, end - 1),
             );
+            let mut active: Vec<usize> = Vec::new();
+            let mut next = 0;
             let stats = walk_tree(source, range, boundary, |item| {
                 if item.key.objectid != EXTENT_CSUM_OBJECTID
                     || item.key.item_type != EXTENT_CSUM_KEY
@@ -141,18 +144,25 @@ pub fn read_many<S: MetadataSource + ?Sized>(
                 let item_start = item.key.offset;
                 let item_end =
                     item_start.saturating_add((item.data.len() / size) as u64 * layout.sector);
-                for &r in members {
+                while next < members.len() && ranges[members[next]].0 < item_end {
+                    active.push(members[next]);
+                    next += 1;
+                }
+                active.retain(|&r| {
+                    let (start, len) = ranges[r];
+                    start.saturating_add(len) > item_start
+                });
+                for &r in &active {
                     let (start, len) = ranges[r];
                     let lo = start.max(item_start);
                     let hi = (start + len).min(item_end);
-                    let mut a = lo;
-                    while a < hi {
-                        let src = ((a - item_start) / layout.sector) as usize * size;
-                        let dst = ((a - start) / layout.sector) as usize;
-                        out[r][dst * size..(dst + 1) * size]
-                            .copy_from_slice(&item.data[src..src + size]);
-                        filled[r][dst] = true;
-                        a += layout.sector;
+                    let count = hi.saturating_sub(lo).div_ceil(layout.sector) as usize;
+                    if count > 0 {
+                        let src = ((lo - item_start) / layout.sector) as usize * size;
+                        let dst = ((lo - start) / layout.sector) as usize;
+                        out[r][dst * size..(dst + count) * size]
+                            .copy_from_slice(&item.data[src..src + count * size]);
+                        filled[r][dst..dst + count].fill(true);
                     }
                 }
                 Ok(())

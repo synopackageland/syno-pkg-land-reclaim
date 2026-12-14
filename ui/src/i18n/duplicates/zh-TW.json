@@ -87,7 +87,10 @@
     "one": "{count} 份無法以校驗碼比對，未列出",
     "other": "{count} 份無法以校驗碼比對，未列出"
   },
-  "duplicates.analysis.running": "正在尋找重複項目。大型儲存空間可能需要幾分鐘",
+  "duplicates.analysis.cancel": "取消分析",
+  "duplicates.analysis.cancelTitle": "要取消重複內容分析嗎？",
+  "duplicates.analysis.mode": "分析模式",
+  "duplicates.analysis.running": "正在分析重複內容",
   "duplicates.analysis.stale": "這些結果早於最近一次掃描。請重新分析以更新",
   "duplicates.analysis.again": "重新分析",
   "duplicates.analysis.failed": "無法開始尋找重複項目",

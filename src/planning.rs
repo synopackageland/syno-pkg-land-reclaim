@@ -82,6 +82,10 @@ fn enqueue(method: &str, params: &[u8], ctx: &Context<'_>) -> Result<(Job, bool)
         unix_seconds(now),
     );
     job.kind = kind;
+    if kind == JobKind::DuplicatesAnalyze {
+        let analyze: crate::webapi::DuplicatesAnalyzeParams = serde_json::from_slice(params)?;
+        job.limits.profile = analyze.profile();
+    }
     job.phase = match method {
         "rootfs.report" => "report",
         "duplicates.analyze" => "analyze",
@@ -405,6 +409,41 @@ mod tests {
 
     /// The tests that run a planning job: its progress is one per process.
     static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    #[test]
+    fn duplicate_analysis_worker_uses_the_queued_profile() {
+        use crate::cli::{Cli, Command, DuplicatesCommand};
+        use crate::resource::Profile;
+        use clap::Parser;
+        let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+        for (mode, profile) in [("{}", Profile::Low), (r#"{"mode":"fast"}"#, Profile::Fast)] {
+            let state = std::env::temp_dir().join(format!(
+                "reclaim-duplicate-profile-{}-{}",
+                std::process::id(),
+                profile.name()
+            ));
+            let ctx = Context {
+                state_dir: &state,
+                volumes: &["/volume1".into()],
+                requested_by: "admin",
+            };
+            let mut params: Value = serde_json::from_str(mode).unwrap();
+            params["volume"] = json!("/volume1");
+            let (job, joined) =
+                enqueue("duplicates.analyze", params.to_string().as_bytes(), &ctx).unwrap();
+            assert!(!joined);
+            assert_eq!(job.limits.profile, profile);
+            // Recover from the stored request as the real worker does. A
+            // failed result avoids touching the platform's live filesystem.
+            run_with(&state, &job.job_id, |request, _| {
+                let argv = crate::webapi::argv(&request.method, request.params.as_bytes(), &ctx).unwrap();
+                let cli = Cli::try_parse_from(argv).unwrap();
+                assert!(matches!(cli.command, Command::Duplicates(DuplicatesCommand::Analyze { profile: found, .. }) if found == profile));
+                Ok((1, br#"{"completion":"failed"}"#.to_vec()))
+            }).unwrap();
+            std::fs::remove_dir_all(state).unwrap();
+        }
+    }
 
     #[test]
     fn a_cleanup_plan_of_a_staged_selection_shows_its_items_checked_as_it_runs() {

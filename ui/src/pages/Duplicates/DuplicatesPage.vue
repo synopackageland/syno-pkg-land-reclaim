@@ -12,7 +12,7 @@
 // Recycle Bin cannot be selected; the share's Control Panel button is next to
 // it. No preview: a copy opens in File Station.
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
-import { Badge, Breadcrumb, Button, Callout, CellText, EmptyState, SegmentControl, SegmentItem, SizeBar, StorageMeter, LoadingMask, useToast } from '@synopackageland/ui'
+import { Badge, Breadcrumb, Button, Callout, CellText, EmptyState, SegmentControl, SegmentItem, Select, SizeBar, StorageMeter, LoadingMask, useToast } from '@synopackageland/ui'
 import type { BreadcrumbItem, DataGridColumn } from '@synopackageland/ui'
 import { PageInfo } from '@synopackageland/sdk/vue'
 import { Copy, FolderOpen, ScanSearch, Star } from '@lucide/vue'
@@ -25,7 +25,7 @@ import { useElementSize } from '@/composables/useElementSize'
 import { ReviewDialog } from '@/pages/registry'
 import { useBasket } from '@/stores/basket'
 import { openNewScan } from '@/stores/nav'
-import { jobs } from '@/stores/jobs'
+import { jobs, pollNow } from '@/stores/jobs'
 import { scanJobOnVolume } from '@/components/scanProgress'
 import { selectedVolume, volumeList, volumes } from '@/stores/volumes'
 import { formatBytes, formatCount, formatVolume, joinParts, locale, t } from '@/i18n'
@@ -210,10 +210,19 @@ onBeforeUnmount(() => clearTimeout(pollTimer))
 
 // The analysis: none yet, older than the newest scan, or running.
 const starting = ref(false)
+const analysisMode = ref<'gentle' | 'fast'>('gentle')
+const analysisModes = computed(() => [
+  { value: 'gentle', label: t('newScan.mode.gentle') },
+  { value: 'fast', label: t('newScan.mode.fast') },
+])
+function chooseAnalysisMode(mode: string) {
+  if (mode === 'gentle' || mode === 'fast') analysisMode.value = mode
+}
 async function startAnalysis() {
   starting.value = true
   try {
-    startedJob = (await analyze(mount.value)).job_id ?? null
+    startedJob = (await analyze(mount.value, analysisMode.value)).job_id ?? null
+    pollNow()
     await load(true)
   } catch {
     toast.danger(t('duplicates.analysis.failed'))
@@ -510,6 +519,11 @@ function changeVolume(path: string) {
       :volumes="volumeChoices" @update:model-value="changeVolume"
     />
     <PageInfo data-testid="page-info" side="bottom" align="start" :notes="pageNotes" />
+
+    <label v-if="!scanHides && (notAnalyzed || stale || needsAnalysis)" class="flex shrink-0 flex-wrap items-center gap-2">
+      {{ t('duplicates.analysis.mode') }}
+      <Select :model-value="analysisMode" :options="analysisModes" :aria-label="t('duplicates.analysis.mode')" :disabled="starting" @update:model-value="chooseAnalysisMode" />
+    </label>
 
     <Breadcrumb v-if="share !== null" class="shrink-0" data-testid="duplicates-breadcrumb" :items="breadcrumbItems" :aria-label="t('duplicates.breadcrumb.label')" @click-item="navigateBreadcrumb" />
 

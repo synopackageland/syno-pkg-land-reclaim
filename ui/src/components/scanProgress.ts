@@ -2,6 +2,7 @@ import { HALTED_STATES, isActiveJob } from '@/stores/jobStates'
 import type { Job } from '@/types'
 
 export const PHASES = ['discover', 'scan', 'resolve-refs', 'aggregate', 'publish'] as const
+export const PHASE_LABELS = [...PHASES, 'ext4Aggregate', 'analyze'] as const
 
 const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000
 
@@ -34,8 +35,10 @@ export function progressPhaseIndex(phase: string | undefined) {
   return PHASES.indexOf(normalized as (typeof PHASES)[number])
 }
 
-export function normalizedPhase(phase: string | undefined) {
-  return phase === 'snapshots' ? 'aggregate' : phase ?? 'discover'
+export function phaseLabelKey(phase: string | undefined) {
+  const name = phase === 'snapshots' ? 'aggregate' : phase ?? 'discover'
+  const known = PHASE_LABELS.find(value => value === name)
+  return known === undefined ? 'scan.phases.current' : `scan.phase.${known}`
 }
 
 export function modeForProfile(profile: Job['profile']): 'fast' | 'gentle' {

@@ -201,16 +201,26 @@ pub fn publish(report: &Path, units: &[(u64, PathBuf)]) -> io::Result<u64> {
 
 /// Every record of `report`'s sidecar, checked whole. At most `limit`
 /// records are kept; `Ok((records, false))` says some were left out.
-pub fn read(report: &Path, limit: usize) -> io::Result<(Vec<Candidate>, bool)> {
+pub fn read<R: Read>(
+    report: &Path,
+    limit: usize,
+    wrap: impl FnOnce(File) -> R,
+) -> io::Result<(Vec<Candidate>, bool)> {
     let file = OpenOptions::new()
         .read(true)
         .custom_flags(libc::O_NOFOLLOW)
         .open(path(report))?;
-    let mut input = BufReader::new(file);
+    let mut input = BufReader::with_capacity(64 * 1024, wrap(file));
     let mut hash = Fnv::new();
     let mut take = |len: usize, hash: &mut Fnv| -> io::Result<Vec<u8>> {
         let mut buf = vec![0u8; len];
-        input.read_exact(&mut buf).map_err(|_| corrupt())?;
+        input.read_exact(&mut buf).map_err(|error| {
+            if error.kind() == io::ErrorKind::UnexpectedEof {
+                corrupt()
+            } else {
+                error
+            }
+        })?;
         hash.update(&buf);
         Ok(buf)
     };
@@ -356,15 +366,15 @@ mod tests {
             (257, dir.join("missing")),
         ];
         assert_eq!(publish(&report, &units).unwrap(), 3);
-        let (all, complete) = read(&report, usize::MAX).unwrap();
+        let (all, complete) = read(&report, usize::MAX, std::convert::identity).unwrap();
         assert!(complete);
         let ids: Vec<(u64, u64)> = all.iter().map(|c| (c.tree, c.objectid)).collect();
         assert_eq!(ids, vec![(5, 257), (5, 258), (256, 300)]);
-        let (some, complete) = read(&report, 2).unwrap();
+        let (some, complete) = read(&report, 2, std::convert::identity).unwrap();
         assert_eq!((some.len(), complete), (2, false));
         let mut bytes = fs::read(path(&report)).unwrap();
         bytes[12] ^= 1;
         fs::write(path(&report), bytes).unwrap();
-        assert!(read(&report, usize::MAX).is_err());
+        assert!(read(&report, usize::MAX, std::convert::identity).is_err());
     }
 }

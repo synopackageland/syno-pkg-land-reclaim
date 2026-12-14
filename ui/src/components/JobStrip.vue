@@ -10,7 +10,7 @@ import { shownState } from '@/stores/jobs'
 import { openJob as followJob } from '@/stores/nav'
 import CancelButton from './CancelButton.vue'
 import { useJobActions } from './jobActions'
-import { normalizedPhase, progressRatio } from './scanProgress'
+import { phaseLabelKey, progressRatio } from './scanProgress'
 import { scopeLabel } from './scanTarget'
 import { isRootfsApplyJob, progressRatio as rootfsProgressRatio, rootfsToolKey } from '@/pages/RootfsApply/rootfsApply'
 import type { RootfsApplyJob } from '@/pages/RootfsApply/rootfsTypes'
@@ -20,8 +20,10 @@ const cancelOpen = ref(false)
 const planningDetails = ref(false)
 const reportJob = computed(() => props.job.kind === 'rootfs-report')
 const reportPhase = computed(() => props.job.state === 'queued' ? t('systemScan.waiting') : props.job.state === 'running' ? t('systemScan.reading') : code('state', shownState(props.job)))
-/** A cleanup or System cleanup plan: short work shown in a dialog of its own. */
-const planningJob = computed(() => ['cleanup-plan', 'rootfs-plan'].includes(props.job.kind))
+/** Planning work shown in its own dialog with cancellation. */
+const analysisJob = computed(() => props.job.kind === 'duplicates-analyze')
+const planningJob = computed(() => analysisJob.value || ['cleanup-plan', 'rootfs-plan'].includes(props.job.kind))
+const elapsed = computed(() => props.job.elapsed_s != null ? formatDuration(props.job.elapsed_s) : '')
 const actions = useJobActions()
 const { pending } = actions
 const actionError = computed(() => actions.notice.value || (actions.failure.value && t('scan.actionFailed', { code: actions.failure.value })))
@@ -35,6 +37,8 @@ const ratio = computed(() => rootfsJob.value
   : cleanupJob.value ? cleanupRatio.value : reportJob.value ? null : progressRatio(props.job.progress))
 const phase = computed(() => {
   if (reportJob.value) return reportPhase.value
+  if (analysisJob.value && props.job.state === 'queued') return t('systemScan.waiting')
+  if (analysisJob.value) return t(phaseLabelKey(props.job.phase))
   if (planningJob.value) return t('rootfsClean.state.checking')
   if (cleanupJob.value) return t('review.applying.title')
   const rootfs = rootfsJob.value?.rootfs
@@ -52,7 +56,7 @@ const phase = computed(() => {
   }
   return rootfsJob.value
     ? t('rootfsApply.progress.title')
-    : t(`scan.phase.${normalizedPhase(props.job.progress?.phase ?? props.job.phase)}`)
+    : t(phaseLabelKey(props.job.progress?.phase ?? props.job.phase))
 })
 
 const location = computed(() => reportJob.value
@@ -65,7 +69,9 @@ const location = computed(() => reportJob.value
     ? t('common.job.kind.cleanup-apply')
     : joinParts([scopeLabel(props.job.targets, props.job.scope === 'volume'), code('state', shownState(props.job))], locale))
 const phaseDetail = computed(() => reportJob.value
-  ? joinParts([reportPhase.value, props.job.elapsed_s != null ? formatDuration(props.job.elapsed_s) : ''], locale)
+  ? joinParts([reportPhase.value, elapsed.value], locale)
+  : analysisJob.value
+  ? joinParts([phase.value, props.job.state === 'queued' ? '' : elapsed.value], locale)
   : planningJob.value
   ? code('state', shownState(props.job))
   : cleanupJob.value
@@ -75,7 +81,7 @@ const phaseDetail = computed(() => reportJob.value
     ], locale)
   : rootfsJob.value
     ? phase.value
-    : joinParts([phase.value, t('scan.progress.items', { entries: formatCount(props.job.progress?.entries) })], locale))
+    : joinParts([phase.value, props.job.progress?.entries == null ? '' : t('scan.progress.items', { entries: formatCount(props.job.progress.entries) })], locale))
 
 async function cancel() {
   if (await actions.cancel(props.job)) cancelOpen.value = false
@@ -104,14 +110,14 @@ function openJob() {
       <p v-if="actionError" role="alert" class="job-error">{{ actionError }}</p>
     </div>
     <template #footer>
-      <CancelButton v-if="['queued', 'running'].includes(job.state)" :disabled="pending !== null" @click="cancelOpen = true">{{ t('scan.cancel') }}</CancelButton>
+      <CancelButton v-if="['queued', 'running'].includes(job.state)" :disabled="pending !== null" @click="cancelOpen = true">{{ t(analysisJob ? 'duplicates.analysis.cancel' : 'scan.cancel') }}</CancelButton>
       <Button @click="planningDetails = false">{{ t('common.close') }}</Button>
     </template>
   </Dialog>
-  <Dialog v-model:open="cancelOpen" :title="t('scan.cancel')" :description="t('common.job.planning.cancelBody')" :close-label="t('common.close')">
+  <Dialog v-model:open="cancelOpen" :title="t(analysisJob ? 'duplicates.analysis.cancelTitle' : 'scan.cancel')" :description="analysisJob ? undefined : t('common.job.planning.cancelBody')" :close-label="t('common.close')">
     <template #footer>
-      <Button @click="cancelOpen = false">{{ t('scan.cancel.keep') }}</Button>
-      <Button variant="danger" :loading="pending === 'cancel'" @click="cancel">{{ t('scan.cancel.confirm') }}</Button>
+      <Button @click="cancelOpen = false">{{ t(analysisJob ? 'common.close' : 'scan.cancel.keep') }}</Button>
+      <Button variant="danger" :loading="pending === 'cancel'" @click="cancel">{{ t(analysisJob ? 'duplicates.analysis.cancel' : 'scan.cancel.confirm') }}</Button>
     </template>
   </Dialog>
 </template>
