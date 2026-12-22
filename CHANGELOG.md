@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1-1680 — Phone pages keep their own bar and buttons
+
+- On a phone, each page shows its own title, actions and floating button, and a page kept in the background or covered by a detail page no longer takes over the height, top bar or buttons of the page you are on
+- UI-only update: the App, CGI, executor and root programs are the 0.1.1-1679 binaries, reused with `package/repackage-ui.mjs` (no Rust build); permissions and task templates are unchanged, so no new approval is needed after upgrading from 1679
+
 ## 0.1.1-1679 — Duplicate analysis reads less metadata
 
 - Compare checksum prefixes before full-file signatures, batch nearby checksum reads, and reuse unchanged extent signatures across analyses

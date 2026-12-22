@@ -16,7 +16,7 @@
   "dependencies": {
     "@lucide/vue": "1.48.0",
     "@synopackageland/sdk": "~0.53.52",
-    "@synopackageland/ui": "~0.25.30",
+    "@synopackageland/ui": "~0.25.62",
     "d3-hierarchy": "3.1.2",
     "vue": "3.5.43"
   },
