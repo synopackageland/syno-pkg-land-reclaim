@@ -7,7 +7,7 @@
   "rootfsClean.category.temp_debris": "DSM 服务遗留的临时文件",
   "rootfsClean.category.unknown": "其他文件",
   "rootfsClean.category.update_leftover": "未完成的 DSM 更新遗留文件",
-  "rootfsClean.destination.body": "Syno Reclaim 会将文件移到你选择的共享文件夹中，以便之后仍可打开。不会删除该文件夹中的任何文件",
+  "rootfsClean.destination.body": "Syno Reclaim 会将文件移到您选择的共享文件夹中，以便之后仍可打开。不会删除该文件夹中的任何文件",
   "rootfsClean.destination.busy": "另一项清理正在使用此目标位置的部分路径",
   "rootfsClean.destination.folderNote": "系统会在其中创建一个按日期命名的 SynoReclaim-system 文件夹",
   "rootfsClean.destination.noRoom": "没有共享文件夹有 {bytes} 的可用空间。请先释放卷上的空间，或在其他卷上创建共享文件夹",

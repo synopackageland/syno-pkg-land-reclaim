@@ -153,6 +153,12 @@ describe('message files', () => {
     expect(texts.filter(([, text]) => /snapshot/i.test(textOf(text).replaceAll('Snapshot Replication', ''))).map(([key]) => key)).toEqual([])
   })
 
+  // Our own Apps address the user with 您, as DSM does.
+  it.each(['zh-TW', 'zh-CN'] as const)('%s addresses the user with 您, not 你', lang => {
+    const texts = Object.values(catalogFiles[lang]).flatMap(messages => Object.entries(messages))
+    expect(texts.filter(([, text]) => JSON.stringify(text).includes('你')).map(([key]) => key)).toEqual([])
+  })
+
   // Only a package the runtime cannot start is stopped or damaged; DSM not
   // verifying the sign-in and a cleanup without root have causes of their own.
   it.each(LOCALES)('%s names the cause of auth_unavailable and not_root, not a stopped package', lang => {

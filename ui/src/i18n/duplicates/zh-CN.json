@@ -59,7 +59,7 @@
   "duplicates.row.allIn": "全部在 {scope}",
   "duplicates.row.hereElsewhere": "这里 {here} · 其他位置 {elsewhere}",
   "duplicates.row.each": "每份 {size}",
-  "duplicates.reason.user": "你指定的",
+  "duplicates.reason.user": "您指定的",
   "duplicates.reason.preferred_share": "偏好保留的共享文件夹",
   "duplicates.reason.oldest": "最旧的副本",
   "duplicates.reason.shortest": "路径最短",

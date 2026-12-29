@@ -1,7 +1,7 @@
 {
   "code.api.authorization_required": "缺少执行特权操作所需的授权",
   "code.api.backend_unavailable": "Syno Reclaim 已停止或损坏",
-  "code.api.auth_unavailable": "DSM 无法确认你的登录状态。请稍后重试",
+  "code.api.auth_unavailable": "DSM 无法确认您的登录状态。请稍后重试",
   "code.api.backend_busy": "Syno Reclaim 正在处理其他请求，请稍后重试",
   "code.api.busy": "另一个任务正在使用此存储空间",
   "code.api.cli_error": "Syno Reclaim 命令失败",

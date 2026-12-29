@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Traditional and Simplified Chinese texts now address you with 您, as DSM does
+
 ## 0.1.1-1680 — Phone pages keep their own bar and buttons
 
 - On a phone, each page shows its own title, actions and floating button, and a page kept in the background or covered by a detail page no longer takes over the height, top bar or buttons of the page you are on

@@ -7,7 +7,7 @@
   "rootfsClean.category.temp_debris": "DSM 服務留下的暫存檔",
   "rootfsClean.category.unknown": "其他檔案",
   "rootfsClean.category.update_leftover": "未完成的 DSM 更新留下的檔案",
-  "rootfsClean.destination.body": "Syno Reclaim 會將檔案移到你選擇的共用資料夾，之後仍可開啟。該資料夾中的檔案不會被刪除",
+  "rootfsClean.destination.body": "Syno Reclaim 會將檔案移到您選擇的共用資料夾，之後仍可開啟。該資料夾中的檔案不會被刪除",
   "rootfsClean.destination.busy": "另一項清理正在使用此目的地的部分路徑",
   "rootfsClean.destination.folderNote": "系統會在其中建立一個以日期命名的 SynoReclaim-system 資料夾",
   "rootfsClean.destination.noRoom": "沒有共用資料夾有 {bytes} 的可用空間。請先釋放儲存空間，或在其他儲存空間建立共用資料夾",

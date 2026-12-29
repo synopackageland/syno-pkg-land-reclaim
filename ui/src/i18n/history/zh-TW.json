@@ -33,7 +33,7 @@
   "history.results.clearBlocked": "掃描進行中，完成後才能清除快取",
   "history.results.cleared": "已清除 {count} 個快取項目",
   "history.results.failed": "無法清除快取",
-  "history.results.hint": "快取資料僅在未變動時，才會被下次掃描重用。清除不會影響你的檔案",
+  "history.results.hint": "快取資料僅在未變動時，才會被下次掃描重用。清除不會影響您的檔案",
   "history.results.none": "尚無",
   "history.results.reports": "結果",
   "history.results.title": "儲存的掃描結果",
