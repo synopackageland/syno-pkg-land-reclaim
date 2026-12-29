@@ -25,7 +25,22 @@ const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8'
 // Refuse runtime, policy, SDK/toolchain or package contract changes. This path
 // is only for UI updates against a known, inspected release's exact source.
 git('diff', '--exit-code', sourceRef, '--', 'src', 'app', 'build.rs', 'Cargo.toml',
-  'Cargo.lock', 'package.json', 'package-lock.json', 'dsm-scripts', 'package/ui', 'package/i18n')
+  'Cargo.lock', 'dsm-scripts', 'package/ui', 'package/i18n')
+// A newer pinned CLI (the SPK assembler) is the only npm change allowed: its
+// declaration and lockfile entry, nothing else.
+const CLI = '@synopackageland/cli'
+const withoutCli = (file, text) => {
+  const json = JSON.parse(text)
+  if (file === 'package.json') delete json.devDependencies[CLI]
+  else {
+    delete json.packages[''].devDependencies[CLI]
+    delete json.packages[`node_modules/${CLI}`]
+  }
+  return json
+}
+for (const file of ['package.json', 'package-lock.json'])
+  assert.deepEqual(withoutCli(file, readFileSync(join(root, file), 'utf8')),
+    withoutCli(file, git('show', `${sourceRef}:${file}`)), `${file} changes more than the CLI pin`)
 const previous = JSON.parse(git('show', `${sourceRef}:dsm-package.yaml`))
 const current = JSON.parse(readFileSync(join(root, 'dsm-package.yaml')))
 assert(current.build > previous.build, 'Build must increase')
@@ -92,7 +107,10 @@ try {
     await unpack(join(check, 'package.tgz'), packed)
     // Nothing the release had may go missing, such as the Hyper Backup control and scripts.
     assert.deepEqual(files(check, 'payload', 'package.tgz'), files(dir, 'payload', 'package.tgz', 'check'), 'SPK files differ from the baseline')
-    assert.deepEqual(files(packed, 'ui'), files(payload, 'ui'), 'Payload files differ from the baseline')
+    // CLI 0.54.48 and later add the licence texts of the linked Go modules.
+    const notices = ['LICENSES/GO-MODULES.txt']
+    assert.deepEqual(files(packed, 'ui', ...notices), files(payload, 'ui', ...notices), 'Payload files differ from the baseline')
+    assert(existsSync(join(packed, notices[0])), `${notices[0]} is missing`)
     assert.deepEqual(JSON.parse(readFileSync(join(check, 'sdk-package.json'))).hyperBackup, metadata.hyperBackup, 'Hyper Backup record changed')
     const binaries = ['app/bin/synoreclaim-app', 'root/cli', 'root/lifecycle',
       'ui/cgi/api.cgi', 'executor/executor', 'executor/lifecycle', 'executor/policy.json', 'app/permissions.json',

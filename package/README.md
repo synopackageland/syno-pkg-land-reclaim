@@ -71,7 +71,9 @@ for spk in dist/*.spk; do node_modules/.bin/synopkgland inspect "$spk" --json; d
 ```
 
 The source ref must be the exact source of those SPKs. The script refuses
-runtime, native SDK/toolchain and manifest changes other than a larger build number.
+runtime, native SDK/toolchain and manifest changes other than a larger build number;
+the only npm change it accepts is a newer pinned CLI (`package.json`, `package-lock.json`),
+whose assembler may add `LICENSES/GO-MODULES.txt`.
 It uses the pinned CLI's SPK assembler with the original App, CGI, executor
 and root programs; it verifies their hashes and both policy files after packing.
 The frontend must already be built. This is binary reuse, not a new reproducible

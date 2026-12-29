@@ -14,7 +14,7 @@
   "devDependencies": {
     "@ai-sdk/openai": "4.0.91",
     "@e2e-dev/web": "0.14.0",
-    "@synopackageland/cli": "~0.54.47",
+    "@synopackageland/cli": "~0.54.48",
     "@synopackageland/templates": "0.44.6",
     "@types/node": "24.19.2",
     "ai": "7.0.137",

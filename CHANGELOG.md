@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1-1682 — Licence texts of Go components
+
+- Licence texts of all included Go components now ship with the package
+
 ## 0.1.1-1681 — Current UI kit and SDK
 
 - Traditional and Simplified Chinese texts now address you with 您, as DSM does
