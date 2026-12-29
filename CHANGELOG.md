@@ -8,6 +8,7 @@
 - Status badges stay centred and cut long text, which shows in full on hover; on a phone, all buttons share one height and shape, and long lists respond faster
 - While idle, the system task service wakes the NAS less often
 - Updated to UI kit ~0.25.75, SDK/App 0.53.97 (executor 0.53.8), CLI ~0.54.47 and templates 0.44.6. The CLI requires the UI's SDK to match the App crate's tag, so the App and CGI are rebuilt; the root programs are the 0.1.1-1680 binaries, reused byte for byte
+- Only the executor changes for root: permissions, the executor policy and task templates are unchanged, so an approval carries over after upgrading from 1680 (inspection against 1680: retention eligible, executor only)
 
 ## 0.1.1-1680 — Phone pages keep their own bar and buttons
 
