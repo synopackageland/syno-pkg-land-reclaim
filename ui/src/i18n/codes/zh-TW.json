@@ -1,7 +1,7 @@
 {
   "code.api.authorization_required": "缺少執行特權操作所需的授權",
   "code.api.backend_unavailable": "Syno Reclaim 已停止或損毀",
-  "code.api.auth_unavailable": "DSM 無法確認你的登入狀態。請稍後再試",
+  "code.api.auth_unavailable": "DSM 無法確認您的登入狀態。請稍後再試",
   "code.api.backend_busy": "Syno Reclaim 正在處理其他要求，請稍後再試",
   "code.api.busy": "另一個工作正在使用這個儲存空間",
   "code.api.cli_error": "Syno Reclaim 指令執行失敗",
@@ -114,7 +114,7 @@
   "code.rootfs_category.package_data": "套件：{name}",
   "code.rootfs_category.temp_debris": "DSM 服務留下的暫存檔",
   "code.rootfs_category.update_leftover": "未完成的 DSM 更新留下的檔案",
-  "code.rootfs_category.user_tooling": "你自行安裝的程式（{name}）",
+  "code.rootfs_category.user_tooling": "您自行安裝的程式（{name}）",
   "code.service.active_backup": "Active Backup for Business（資料庫）",
   "code.service.active_backup_data": "Active Backup for Business（備份資料）",
   "code.service.active_backup_google_workspace": "Active Backup for Google Workspace",

@@ -53,12 +53,12 @@
   "review.refusal.duplicatesUnknownGroup": "所选的重复项组已不存在。请打开“重复内容”重新选择",
   "review.refusal.keeperChanged": "要保留的副本已更改或丢失，没有移动任何项目。请重新扫描并再次查找重复文件后重选",
   "review.refusal.keeperRemoved": "所选重复项合起来会让部分文件没有任何副本，没有移动任何项目。请从列表移除一组，或多保留一份副本",
-  "review.refusal.keeperConflict": "所选的一组会删除你在另一组指定保留的副本，没有移动任何项目。请从列表移除其中一组，或改为保留其他副本",
-  "review.refusal.keeperConflictNamed": "{copy} 是你在“{kept}”指定保留的副本，但移除“{removing}”会删除它，没有移动任何项目。请从列表移除这两组中的一组，或改为保留其他副本",
+  "review.refusal.keeperConflict": "所选的一组会删除您在另一组指定保留的副本，没有移动任何项目。请从列表移除其中一组，或改为保留其他副本",
+  "review.refusal.keeperConflictNamed": "{copy} 是您在“{kept}”指定保留的副本，但移除“{removing}”会删除它，没有移动任何项目。请从列表移除这两组中的一组，或改为保留其他副本",
   "review.refusal.keeperConflicts": {
-    "other": "所选的 {groups} 组会删除你指定保留的副本，没有移动任何项目"
+    "other": "所选的 {groups} 组会删除您指定保留的副本，没有移动任何项目"
   },
-  "review.refusal.keeperConflictLine": "移除“{removing}”会删除你在“{kept}”指定保留的 {copy}",
+  "review.refusal.keeperConflictLine": "移除“{removing}”会删除您在“{kept}”指定保留的 {copy}",
   "review.refusal.duplicatesNothing": "所选重复项已不会移动任何文件。请从列表移除",
   "review.refusal.other": "清理被拒绝，请重新检查所选项目",
   "review.refusal.selectedItem": "某个所选项目",
@@ -140,7 +140,7 @@
   },
   "review.duplicates.conflictChoice": "“{first}”和“{second}”都会删除对方指定保留的副本，请选择要从清单中移除哪一组",
   "review.duplicates.droppedConflicts": {
-    "other": "已从清单中移除 {groups} 组会删除你指定保留副本的项目"
+    "other": "已从清单中移除 {groups} 组会删除您指定保留副本的项目"
   },
   "review.jobState.queued": "排队中",
   "review.jobState.running": "运行中",
@@ -156,7 +156,7 @@
   "review.apiError.session_timeout": "您的 DSM 会话已过期。请重新登录并再次打开此查看",
   "review.apiError.reload": "Syno Reclaim 服务已更改。请重新加载 DSM 窗口并再次打开此查看",
   "review.apiError.backend_unavailable": "Syno Reclaim 不可用。请检查套件中心并稍后重试",
-  "review.apiError.auth_unavailable": "DSM 无法确认你的登录状态。请稍后重试",
+  "review.apiError.auth_unavailable": "DSM 无法确认您的登录状态。请稍后重试",
   "review.apiError.invalid_param": "清理请求未被接受。请重新打开查看并检查选择",
   "review.apiError.busy": "另一个操作正在使用此存储空间。请在结束后重试",
   "review.apiError.backend_busy": "Syno Reclaim 正在处理其他请求，请稍后重试",
