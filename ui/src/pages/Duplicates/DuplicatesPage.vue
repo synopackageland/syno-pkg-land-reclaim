@@ -772,13 +772,6 @@ function changeVolume(path: string) {
   flex: 1 1 auto;
   min-width: 0;
 }
-.duplicates-bin-off :deep(.ui-badge),
-.duplicates-bin-off > :first-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .duplicates-meter {
   width: max-content;
   min-width: 240px;

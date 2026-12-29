@@ -12,11 +12,11 @@ importers:
         specifier: 1.48.0
         version: 1.48.0(vue@3.5.43(typescript@5.9.3))
       '@synopackageland/sdk':
-        specifier: ~0.53.52
-        version: 0.53.52(@lucide/vue@1.48.0(vue@3.5.43(typescript@5.9.3)))(@synopackageland/ui@0.25.62(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
+        specifier: ~0.53.97
+        version: 0.53.97(@lucide/vue@1.48.0(vue@3.5.43(typescript@5.9.3)))(@synopackageland/ui@0.25.75(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
       '@synopackageland/ui':
-        specifier: ~0.25.62
-        version: 0.25.62(vue@3.5.43(typescript@5.9.3))
+        specifier: ~0.25.75
+        version: 0.25.75(vue@3.5.43(typescript@5.9.3))
       d3-hierarchy:
         specifier: 3.1.2
         version: 3.1.2
@@ -581,8 +581,8 @@ packages:
   '@swc/helpers@0.5.23':
     resolution: {integrity: sha512-5lSsMOTXURePglDfvuAQUqkGek9Hg2kksOYay2m0+XR++b2NWYL/4sWyuvVBIs8oKnJaxkdi9whaL/sqN13afw==}
 
-  '@synopackageland/sdk@0.53.52':
-    resolution: {integrity: sha512-P7QAXnlHkRIyHQn0MF0EymXea2q79FbZdR3pAmF/ga+3gKEEqDV37yiygg5Fayij8syfT11TexIVR+1xvMdv6Q==}
+  '@synopackageland/sdk@0.53.97':
+    resolution: {integrity: sha512-Y6WkHYkM74jzrgDg2NZtLpsgkNjrPUTapIDHLiP0S57/Ghd2t7VF8mD1QeeK5B8BndMT3xM7Hi3i6JDEmhhnEg==}
     peerDependencies:
       '@lucide/vue': ^1.48.0
       '@synopackageland/ui': '>=0.23.5 <0.26.0'
@@ -593,8 +593,8 @@ packages:
       '@synopackageland/ui':
         optional: true
 
-  '@synopackageland/ui@0.25.62':
-    resolution: {integrity: sha512-nHcyxo8iaYWiTZjTUmtjPxDtmCfD3mVxm1fivkZkSI/1xQbYGivzG8/Xn4GVYZNy+/T55VmLZIijL6iyxP82ag==}
+  '@synopackageland/ui@0.25.75':
+    resolution: {integrity: sha512-vReWUG31bdvLuJhhycNMqExg44YR/0QumQiuH7YMQqVx0iDVS2loVrMkD2na6ecfeUq/rDJWibLkthpzXBGOTw==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -2027,14 +2027,14 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  '@synopackageland/sdk@0.53.52(@lucide/vue@1.48.0(vue@3.5.43(typescript@5.9.3)))(@synopackageland/ui@0.25.62(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))':
+  '@synopackageland/sdk@0.53.97(@lucide/vue@1.48.0(vue@3.5.43(typescript@5.9.3)))(@synopackageland/ui@0.25.75(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))':
     dependencies:
       vue: 3.5.43(typescript@5.9.3)
     optionalDependencies:
       '@lucide/vue': 1.48.0(vue@3.5.43(typescript@5.9.3))
-      '@synopackageland/ui': 0.25.62(vue@3.5.43(typescript@5.9.3))
+      '@synopackageland/ui': 0.25.75(vue@3.5.43(typescript@5.9.3))
 
-  '@synopackageland/ui@0.25.62(vue@3.5.43(typescript@5.9.3))':
+  '@synopackageland/ui@0.25.75(vue@3.5.43(typescript@5.9.3))':
     dependencies:
       '@floating-ui/dom': 1.8.0
       '@internationalized/date': 3.12.4
