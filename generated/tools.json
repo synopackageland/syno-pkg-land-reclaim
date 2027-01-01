@@ -688,38 +688,15 @@
         ]
       },
       "outputSchema": {
-        "anyOf": [
-          {
-            "$ref": "#/$defs/admission"
-          },
-          {
-            "$ref": "#/$defs/statistic",
-            "properties": {
-              "command": {
-                "const": "job.result"
-              }
-            },
-            "required": [
-              "command",
-              "schema_version"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "accepted": {
-                "const": true
-              },
-              "job": {
-                "$ref": "#/$defs/admission"
-              }
-            },
-            "required": [
-              "accepted",
-              "job"
-            ],
-            "additionalProperties": false
+        "$ref": "#/$defs/statistic",
+        "properties": {
+          "command": {
+            "const": "job.result"
           }
+        },
+        "required": [
+          "command",
+          "schema_version"
         ],
         "$defs": {
           "statistic": {
@@ -974,40 +951,6 @@
                 "items": {
                   "$ref": "#/$defs/statistics"
                 }
-              }
-            ]
-          },
-          "admission": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "accepted": {
-                    "const": true
-                  },
-                  "job_id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$",
-                    "maxLength": 64
-                  }
-                },
-                "required": [
-                  "accepted",
-                  "job_id"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "$ref": "#/$defs/statistic",
-                "properties": {
-                  "command": {
-                    "const": "cleanup.apply"
-                  }
-                },
-                "required": [
-                  "command",
-                  "schema_version"
-                ]
               }
             ]
           }
@@ -1181,38 +1124,15 @@
         "description": "Queue a sealed plan; no files are deleted. NAS paths and identities are private."
       },
       "outputSchema": {
-        "anyOf": [
-          {
-            "$ref": "#/$defs/admission"
-          },
-          {
-            "$ref": "#/$defs/statistic",
-            "properties": {
-              "command": {
-                "const": "job.result"
-              }
-            },
-            "required": [
-              "command",
-              "schema_version"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "accepted": {
-                "const": true
-              },
-              "job": {
-                "$ref": "#/$defs/admission"
-              }
-            },
-            "required": [
-              "accepted",
-              "job"
-            ],
-            "additionalProperties": false
+        "$ref": "#/$defs/statistic",
+        "properties": {
+          "command": {
+            "const": "job.result"
           }
+        },
+        "required": [
+          "command",
+          "schema_version"
         ],
         "$defs": {
           "statistic": {
@@ -1467,40 +1387,6 @@
                 "items": {
                   "$ref": "#/$defs/statistics"
                 }
-              }
-            ]
-          },
-          "admission": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "accepted": {
-                    "const": true
-                  },
-                  "job_id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$",
-                    "maxLength": 64
-                  }
-                },
-                "required": [
-                  "accepted",
-                  "job_id"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "$ref": "#/$defs/statistic",
-                "properties": {
-                  "command": {
-                    "const": "cleanup.plan"
-                  }
-                },
-                "required": [
-                  "command",
-                  "schema_version"
-                ]
               }
             ]
           }
@@ -3702,38 +3588,15 @@
         ]
       },
       "outputSchema": {
-        "anyOf": [
-          {
-            "$ref": "#/$defs/admission"
-          },
-          {
-            "$ref": "#/$defs/statistic",
-            "properties": {
-              "command": {
-                "const": "job.result"
-              }
-            },
-            "required": [
-              "command",
-              "schema_version"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "accepted": {
-                "const": true
-              },
-              "job": {
-                "$ref": "#/$defs/admission"
-              }
-            },
-            "required": [
-              "accepted",
-              "job"
-            ],
-            "additionalProperties": false
+        "$ref": "#/$defs/statistic",
+        "properties": {
+          "command": {
+            "const": "job.result"
           }
+        },
+        "required": [
+          "command",
+          "schema_version"
         ],
         "$defs": {
           "statistic": {
@@ -3988,40 +3851,6 @@
                 "items": {
                   "$ref": "#/$defs/statistics"
                 }
-              }
-            ]
-          },
-          "admission": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "accepted": {
-                    "const": true
-                  },
-                  "job_id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$",
-                    "maxLength": 64
-                  }
-                },
-                "required": [
-                  "accepted",
-                  "job_id"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "$ref": "#/$defs/statistic",
-                "properties": {
-                  "command": {
-                    "const": "job.resume"
-                  }
-                },
-                "required": [
-                  "command",
-                  "schema_version"
-                ]
               }
             ]
           }
@@ -5283,38 +5112,15 @@
         ]
       },
       "outputSchema": {
-        "anyOf": [
-          {
-            "$ref": "#/$defs/admission"
-          },
-          {
-            "$ref": "#/$defs/statistic",
-            "properties": {
-              "command": {
-                "const": "job.result"
-              }
-            },
-            "required": [
-              "command",
-              "schema_version"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "accepted": {
-                "const": true
-              },
-              "job": {
-                "$ref": "#/$defs/admission"
-              }
-            },
-            "required": [
-              "accepted",
-              "job"
-            ],
-            "additionalProperties": false
+        "$ref": "#/$defs/statistic",
+        "properties": {
+          "command": {
+            "const": "job.result"
           }
+        },
+        "required": [
+          "command",
+          "schema_version"
         ],
         "$defs": {
           "statistic": {
@@ -5569,40 +5375,6 @@
                 "items": {
                   "$ref": "#/$defs/statistics"
                 }
-              }
-            ]
-          },
-          "admission": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "accepted": {
-                    "const": true
-                  },
-                  "job_id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$",
-                    "maxLength": 64
-                  }
-                },
-                "required": [
-                  "accepted",
-                  "job_id"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "$ref": "#/$defs/statistic",
-                "properties": {
-                  "command": {
-                    "const": "rootfs.apply"
-                  }
-                },
-                "required": [
-                  "command",
-                  "schema_version"
-                ]
               }
             ]
           }
@@ -5962,38 +5734,15 @@
         ]
       },
       "outputSchema": {
-        "anyOf": [
-          {
-            "$ref": "#/$defs/admission"
-          },
-          {
-            "$ref": "#/$defs/statistic",
-            "properties": {
-              "command": {
-                "const": "job.result"
-              }
-            },
-            "required": [
-              "command",
-              "schema_version"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "accepted": {
-                "const": true
-              },
-              "job": {
-                "$ref": "#/$defs/admission"
-              }
-            },
-            "required": [
-              "accepted",
-              "job"
-            ],
-            "additionalProperties": false
+        "$ref": "#/$defs/statistic",
+        "properties": {
+          "command": {
+            "const": "job.result"
           }
+        },
+        "required": [
+          "command",
+          "schema_version"
         ],
         "$defs": {
           "statistic": {
@@ -6248,40 +5997,6 @@
                 "items": {
                   "$ref": "#/$defs/statistics"
                 }
-              }
-            ]
-          },
-          "admission": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "accepted": {
-                    "const": true
-                  },
-                  "job_id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$",
-                    "maxLength": 64
-                  }
-                },
-                "required": [
-                  "accepted",
-                  "job_id"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "$ref": "#/$defs/statistic",
-                "properties": {
-                  "command": {
-                    "const": "rootfs.plan"
-                  }
-                },
-                "required": [
-                  "command",
-                  "schema_version"
-                ]
               }
             ]
           }
@@ -10877,38 +10592,15 @@
         ]
       },
       "outputSchema": {
-        "anyOf": [
-          {
-            "$ref": "#/$defs/admission"
-          },
-          {
-            "$ref": "#/$defs/statistic",
-            "properties": {
-              "command": {
-                "const": "job.result"
-              }
-            },
-            "required": [
-              "command",
-              "schema_version"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "accepted": {
-                "const": true
-              },
-              "job": {
-                "$ref": "#/$defs/admission"
-              }
-            },
-            "required": [
-              "accepted",
-              "job"
-            ],
-            "additionalProperties": false
+        "$ref": "#/$defs/statistic",
+        "properties": {
+          "command": {
+            "const": "job.result"
           }
+        },
+        "required": [
+          "command",
+          "schema_version"
         ],
         "$defs": {
           "statistic": {
@@ -11163,50 +10855,6 @@
                 "items": {
                   "$ref": "#/$defs/statistics"
                 }
-              }
-            ]
-          },
-          "admission": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "accepted": {
-                    "const": true
-                  },
-                  "job_id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$",
-                    "maxLength": 64
-                  }
-                },
-                "required": [
-                  "accepted",
-                  "job_id"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "accepted": {
-                    "const": false
-                  },
-                  "outcome": {
-                    "const": "scan_in_progress"
-                  },
-                  "running_job_id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$",
-                    "maxLength": 64
-                  }
-                },
-                "required": [
-                  "accepted",
-                  "outcome",
-                  "running_job_id"
-                ],
-                "additionalProperties": false
               }
             ]
           }

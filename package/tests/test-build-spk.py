@@ -32,7 +32,7 @@ class BuildSpkTests(unittest.TestCase):
                          'CLI_STATUS': str(status)}, capture_output=True, text=True)
                 self.assertEqual(result.returncode, status, result.stdout + result.stderr)
                 self.assertEqual((root / 'trace').read_text().splitlines(), [
-                    'verify', 'root', 'ctl', 'generate', '--check', 'check', '--json', 'build', '--jobs', '3',
+                    'verify', 'root', 'generate', '--check', 'check', '--json', 'build', '--jobs', '3',
                     '--verify-reproducible', 'always', '--json'])
         manifest = json.loads((ROOT / 'dsm-package.yaml').read_text())
         self.assertEqual(manifest['arches'], ['x86_64', 'aarch64', 'armv7'])
@@ -55,7 +55,7 @@ class BuildSpkTests(unittest.TestCase):
                     env={**os.environ, 'PATH': f"{root / 'bin'}:{os.environ['PATH']}", 'CHECK_STATUS': str(status), 'PREPARE_STATUS': str(prepare_status)},
                     capture_output=True, text=True)
                 self.assertEqual(result.returncode, prepare_status or status, result.stdout + result.stderr)
-                expected = ['verify', 'root'] + ([] if prepare_status else ['ctl', 'generate', '--check'] + ([] if status else ['check', '--json']))
+                expected = ['verify', 'root'] + ([] if prepare_status else ['generate', '--check'] + ([] if status else ['check', '--json']))
                 self.assertEqual((root / 'trace').read_text().splitlines(), expected)
 
     def test_reproducibility_rebuild_removes_the_rust_app_cache(self):

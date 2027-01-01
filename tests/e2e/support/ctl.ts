@@ -9,14 +9,14 @@ const require = createRequire(import.meta.url);
 const Ajv = require('ajv');
 const validator = new Ajv({ allErrors: true, strict: false });
 const descriptor = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../generated/synopkgland-api.json'), 'utf8'));
-const cli = resolve(import.meta.dirname, '../../../node_modules/@synopackageland/cli/dist/bin.js');
+const cli = resolve(import.meta.dirname, '../../../node_modules/@synopackageland/cli/dist/app-bin.js');
 
 /** Spawn the installed CLI, including real discovery, DSM authentication and schema validation. */
 export async function ctl(id: string, input: Record<string, unknown> = {}): Promise<any> {
   const operation = descriptor.payload.commands[id];
   assert.ok(operation, `Unknown installed operation ${id}`);
-  assert.ok(validator.validate(operation.paramsSchema, input), `${id}: test input violates the pinned ctl schema`);
-  const args = [cli, 'ctl', 'reclaim', ...operation.cli, '--host', required('E2E_CTL_HOST'), '--json', '--input', '-'];
+  assert.ok(validator.validate(operation.paramsSchema, input), `${id}: test input violates the pinned App command schema`);
+  const args = [cli, 'reclaim', ...operation.cli, '--host', required('E2E_CTL_HOST'), '--json', '--input', '-'];
   if (operation.effect !== 'read') args.push('--yes');
   if (operation.flow.type === 'job') args.push('--no-wait');
   const child = spawn(process.execPath, args, { stdio: ['pipe', 'pipe', 'pipe'], timeout: 120_000 });

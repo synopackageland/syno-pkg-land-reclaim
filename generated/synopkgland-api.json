@@ -4,7 +4,7 @@
   "payload": {
     "package": {
       "id": "SynoReclaim",
-      "version": "0.1.1-1681",
+      "version": "0.1.1-1682",
       "displayName": "Syno Reclaim"
     },
     "aliases": [
@@ -25860,5 +25860,5 @@
       }
     }
   },
-  "sha256": "0442ebe1baa09fdf2968f966a9b0c316ecfaa627e51e58087a16c0389c01e15b"
+  "sha256": "a0b4b66f9356c08cada74e6f97cf5e131cf29e148a487a359451d1430eeb28b4"
 }

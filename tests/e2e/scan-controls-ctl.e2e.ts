@@ -11,15 +11,15 @@ import { cancelScan, growing, pausedProgressStops, startVolumeScan } from './sup
 async function ctl(args: string[]): Promise<string> {
   const host = process.env.E2E_CTL_HOST;
   assert.ok(host, 'E2E_CTL_HOST must name the registered, authorized acceptance host');
-  const executable = new URL('../../node_modules/@synopackageland/cli/dist/bin.js', import.meta.url);
-  const child = spawn(process.execPath, [executable.pathname, 'ctl', 'reclaim', ...args, '--host', host, '--json'], {
+  const executable = new URL('../../node_modules/@synopackageland/cli/dist/app-bin.js', import.meta.url);
+  const child = spawn(process.execPath, [executable.pathname, 'reclaim', ...args, '--host', host, '--json'], {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let output = '', error = '';
   child.stdout.on('data', chunk => { output += chunk; });
   child.stderr.on('data', chunk => { error += chunk; });
   const status = await new Promise(resolve => child.on('close', resolve));
-  assert.equal(status, 0, `ctl ${args.join(' ')} failed: ${error} ${output}`);
+  assert.equal(status, 0, `synopkglandapp reclaim ${args.join(' ')} failed: ${error} ${output}`);
   return output;
 }
 

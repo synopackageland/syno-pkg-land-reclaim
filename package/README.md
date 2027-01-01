@@ -128,15 +128,15 @@ source overrides.
 
 `operations.json` is the App's v2 operation registry. `npm run generate:operations`
 derives the Rust bridge method input and uses the pinned CLI to emit permissions,
-route metadata, runtime registry, ctl descriptor, AI tools and reference docs.
+route metadata, runtime registry, App command descriptor, AI tools and reference docs.
 `npm run check:operations` refuses drift. The package check invokes
-`ctl generate --check` after preparing real root payloads, before check/build.
+`synopkgland generate --check` after preparing real root payloads, before check/build.
 
 The SDK CGI binds the generated registry and permission digests and checks route,
 spec and policy equality before serving requests. `e2e/run.sh` uses the same
 entry floor and permission pins and loads the generated registry; formatting and
 policy tampering remain startup failures. Never hand-edit generated permissions
-or canonicalize them independently of `ctl generate`.
+or canonicalize them independently of `synopkgland generate`.
 
 ## Gate
 

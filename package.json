@@ -4,17 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check:package": "python3 package/verify-cli.py --installed && package/build-root-programs.sh && synopkgland ctl generate --check && synopkgland check --json",
+    "check:package": "python3 package/verify-cli.py --installed && package/build-root-programs.sh && synopkgland generate --check && synopkgland check --json",
     "build:spk": "npm run check:package && synopkgland build --jobs 3 --verify-reproducible always",
     "e2e:nas": "node --env-file-if-exists=.env node_modules/@synopackageland/cli/dist/e2e/dsm.js tunnel -- e2e run",
     "typecheck:e2e": "tsc -p tests/e2e/tsconfig.json",
-    "generate:operations": "node package/generate-operations.mjs && synopkgland ctl generate",
-    "check:operations": "node package/generate-operations.mjs --check && synopkgland ctl generate --check"
+    "generate:operations": "node package/generate-operations.mjs && synopkgland generate",
+    "check:operations": "node package/generate-operations.mjs --check && synopkgland generate --check"
   },
   "devDependencies": {
     "@ai-sdk/openai": "4.0.91",
     "@e2e-dev/web": "0.14.0",
-    "@synopackageland/cli": "~0.54.48",
+    "@synopackageland/cli": "~0.55.0",
     "@synopackageland/templates": "0.44.6",
     "@types/node": "24.19.2",
     "ai": "7.0.137",

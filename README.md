@@ -17,12 +17,12 @@ DSM app access is administrator-only, with separately approved root execution.
 - Resumable scans with resource limits and saved reports.
 - Cleanup into the DSM Recycle Bin, or a confirmed permanent delete where
   there is none, plus system-partition cleanup.
-- DSM UI and discoverable automation tasks through `synopkgland ctl`.
+- DSM UI and discoverable automation tasks through `synopkglandapp`.
 
 ## Architecture
 
 ```text
-Vue UI / ctl -> SDK CGI -> Rust App -> approved SDK executor -> Rust CLI
+Vue UI / synopkglandapp -> SDK CGI -> Rust App -> approved SDK executor -> Rust CLI
                                                                |
                                                     Btrfs / reports / plans
 ```
