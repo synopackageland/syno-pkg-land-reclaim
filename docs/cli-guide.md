@@ -1,7 +1,7 @@
 # CLI usage and operational limits
 
 Use `synoreclaim --help` and each subcommand's `--help` for current options.
-For installed-app automation, use the [ctl guide](ctl.md). The
+For installed-app automation, use the [App command guide](ctl.md). The
 [specification](../SPEC.md) defines accounting and cleanup certification.
 
 ## Scans and saved answers
@@ -42,7 +42,7 @@ is not complete coverage. A path scan still reads its subvolume's namespace,
 so its minimum memory requirement depends on that namespace, not just the path.
 Terminal progress goes to stderr; `--quiet`, `--json` and non-terminal output
 disable it. Saved-job resume preserves resource limits unless overridden.
-See the ctl guide for checkpoint validation and explicit fresh-scan recovery.
+See the App command guide for checkpoint validation and explicit fresh-scan recovery.
 
 ## Snapshots
 

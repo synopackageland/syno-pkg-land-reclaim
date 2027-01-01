@@ -1,30 +1,30 @@
 # AI and CLI tasks
 
-> Toolchain: CLI `0.48.11`; Rust and Go SDK `v0.50.5`; templates `0.40.1`.
-
-Use the pinned Syno Package Land CLI. Register the NAS with
-`synopkgland host add nas --url https://nas.example:5001 --username admin`.
+Use the Syno Package Land CLI pinned in [package.json](../package.json).
+Register the NAS with
+`synopkglandapp host add nas --url https://nas.example:5001 --username admin`.
 Enter credentials interactively or through `--password-stdin`, never in command
 arguments or task JSON. Discover the installed version with
-`synopkgland ctl list --host nas --app SynoReclaim --json` and approve its
+`synopkglandapp list --host nas --app SynoReclaim --json` and approve its
 fixed authenticated description endpoint when prompted. The App alias is `reclaim`.
 
 Reclaim remains administrator-only. The existing SDK executor must already have
-its digest approval from the DSM UI. ctl cannot authorize it, change its protected
+its digest approval from the DSM UI. The CLI cannot authorize it, change its protected
 policy, or bypass cleanup's checks. A normal user is refused before the
 App invokes the executor. Description approval and `--yes` are not root grants.
 
 ## Commands
 
-The paths follow `synopkgland ctl reclaim`. The single source is
+The paths follow `synopkglandapp reclaim`. The single source is
 [`operations.json`](../operations.json); the CLI emits the complete
 [operation reference](../generated/operations.md), command schemas, AI tools,
-route bindings and permissions. Use discovery or `--help` for typed inputs.
+route bindings and permissions. Use `synopkglandapp reclaim --help` for typed
+inputs or `synopkglandapp skill` for the operator guide.
 Private paths and selections use schema-marked redaction.
 
 Run `npm run generate:operations` after editing the registry, then
 `npm run check:operations` after preparing the root payloads. The App gate runs
-`ctl generate --check` before package validation. The small repository generator
+`synopkgland generate --check` before package validation. The small repository generator
 derives the Rust manifest's required `backend.methods` build input; actual Rust
 handlers are tested for equality in both directions. The pinned CLI's Rust builder
 requires this explicit method input for cross-compilation.
@@ -63,13 +63,13 @@ an explicit boundary of the current SDK flow contract, not a completed report.
 Planning and system reports from the DSM UI use the same asynchronous App APIs.
 
 ```sh
-synopkgland ctl reclaim scans start --input scan.json --host nas --dry-run
-synopkgland ctl reclaim scans start --input scan.json --host nas --yes --no-wait
-synopkgland ctl reclaim jobs list --host nas
-synopkgland ctl reclaim scans get --job-id JOB_ID --host nas
-synopkgland ctl reclaim jobs result --job-id JOB_ID --host nas
-synopkgland ctl reclaim jobs cancel --job-id JOB_ID --host nas --dry-run
-synopkgland ctl reclaim jobs cancel --job-id JOB_ID --host nas --yes
+synopkglandapp reclaim scans start --input scan.json --host nas --dry-run
+synopkglandapp reclaim scans start --input scan.json --host nas --yes --no-wait
+synopkglandapp reclaim jobs list --host nas
+synopkglandapp reclaim scans get --job-id JOB_ID --host nas
+synopkglandapp reclaim jobs result --job-id JOB_ID --host nas
+synopkglandapp reclaim jobs cancel --job-id JOB_ID --host nas --dry-run
+synopkglandapp reclaim jobs cancel --job-id JOB_ID --host nas --yes
 ```
 
 `scan.json` is `{"targets":["/volume1/example"],"mode":"gentle","snapshots":false}`.
@@ -83,10 +83,10 @@ NAS-wide admission finds a queued/running scan, it returns
 That ID belongs to the existing scan, whose targets may differ from this request.
 No additional scan is launched and the new parameters were not accepted.
 
-Keep the returned product ID across ctl restarts and disconnections. Subsequent
+Keep the returned product ID across CLI restarts and disconnections. Subsequent
 calls authenticate again and read the same persisted App job. Do not confuse this
 ID with the SDK executor's internal 64-hex ID. On an uncertain start response,
-inspect the existing jobs before submitting again; ctl does not retry a start.
+inspect the existing jobs before submitting again; the CLI does not retry a start.
 
 Use `jobs list` to inspect planning and apply progress as well as scans. Planning
 kinds are `cleanup-plan` and `rootfs-plan`, with phase `plan`. System report
@@ -105,7 +105,7 @@ job's ID instead of starting a second one.
 `completed`/`partial` jobs can have results; failed planning jobs retain their
 existing product diagnostic document. A missing result is not success. Check
 `exit`, `completion`, `error_count`, `error_codes`, coverage and null
-statistics. ctl's outer `ok` indicates request delivery; it does not mean the
+statistics. The CLI's outer `ok` indicates request delivery; it does not mean the
 underlying operation completed successfully. A partial scan is partial coverage.
 
 `job.result` has no pagination/sorting parameters. `top list` provides the existing
@@ -134,7 +134,7 @@ Missing/damaged/incompatible checkpoints, deleted or replaced subvolumes,
 changed filesystem identity and relocation still return `checkpoint_unusable`;
 incompatible job formats return `job_incompatible`. Refusal keeps the stopped
 job and does not start a worker. The UI offers one-click recovery; the equivalent
-ctl command is `jobs resume --job-id JOB_ID --fresh --yes --no-wait`. This explicit
+App command is `jobs resume --job-id JOB_ID --fresh --yes --no-wait`. This explicit
 recovery cancels the stopped job and creates a new scan from all original saved
 targets, scope, snapshot choices and resource limits, retaining existing reports.
 It returns the new job ID, rather than treating the old checkpoint as valid.
@@ -148,8 +148,8 @@ visible through explicit codes in `jobs result` and `jobs list`.
 ## Snapshot space and simulations
 
 ```sh
-synopkgland ctl reclaim snapshots list --target /volume1/homes --host nas
-synopkgland ctl reclaim snapshots list --target /volume1/homes --simulate older-than:30d --host nas
+synopkglandapp reclaim snapshots list --target /volume1/homes --host nas
+synopkglandapp reclaim snapshots list --target /volume1/homes --simulate older-than:30d --host nas
 ```
 
 `results[].shares[]` retains `live_subvolume_id`,
@@ -164,7 +164,7 @@ Null byte values mean unmeasured, never zero.
 `upper_bound_bytes`, `exact` and `inexact_reasons`. `freed_bytes` is the lower
 bound for deleting the whole selected set together; `upper_bound_bytes` is null
 when selected snapshots were not read. Do not sum individual exclusive sizes
-as a set estimate. ctl omits private names, selector text and suggested commands.
+as a set estimate. The CLI omits private names, selector text and suggested commands.
 
 The backend's completion is preserved: exact, fully measured answers complete;
 partial answers exit 3 rather than promising complete accounting. Inspect share
@@ -178,8 +178,8 @@ inexact. Snapshot deletion stays in DSM Snapshot Replication.
 ## Environment diagnostics
 
 ```sh
-synopkgland ctl reclaim diagnostics get --host nas
-synopkgland ctl reclaim diagnostics get --volume /volume1 --host nas
+synopkglandapp reclaim diagnostics get --host nas
+synopkglandapp reclaim diagnostics get --volume /volume1 --host nas
 ```
 
 With exactly one mounted data volume, omitting `--volume` selects it. With
@@ -196,10 +196,10 @@ To create the actual immutable cleanup plan, put the selection in `selection.jso
 and explicitly submit:
 
 ```sh
-synopkgland ctl reclaim cleanup plan --input selection.json --host nas --dry-run
-synopkgland ctl reclaim cleanup plan --input selection.json --host nas --yes --no-wait
-synopkgland ctl reclaim jobs list --host nas
-synopkgland ctl reclaim jobs result --job-id PLANNING_JOB_ID --host nas
+synopkglandapp reclaim cleanup plan --input selection.json --host nas --dry-run
+synopkglandapp reclaim cleanup plan --input selection.json --host nas --yes --no-wait
+synopkglandapp reclaim jobs list --host nas
+synopkglandapp reclaim jobs result --job-id PLANNING_JOB_ID --host nas
 ```
 
 Read the completed plan's exact `plan_id`, size, expiry, shared folders (each
@@ -219,10 +219,10 @@ Recycle Bin is off (`shares[]` marked `delete`; such a shared folder has
 again moves them instead. Add `"confirm_delete":true` only after reading which. These booleans are required in addition to CLI `--yes`:
 
 ```sh
-synopkgland ctl reclaim cleanup apply --input apply.json --host nas --dry-run
-synopkgland ctl reclaim cleanup apply --input apply.json --host nas --yes --no-wait
-synopkgland ctl reclaim jobs list --host nas
-synopkgland ctl reclaim jobs result --job-id APPLY_JOB_ID --host nas
+synopkglandapp reclaim cleanup apply --input apply.json --host nas --dry-run
+synopkglandapp reclaim cleanup apply --input apply.json --host nas --yes --no-wait
+synopkglandapp reclaim jobs list --host nas
+synopkglandapp reclaim jobs result --job-id APPLY_JOB_ID --host nas
 ```
 
 The App checks each item again, the plan's freshness, the cleanup configuration,
@@ -242,7 +242,7 @@ its result. Private sealed artifacts follow the App's existing retention policy.
 
 Private path/selection/destination parameters declare JSON Schema `writeOnly`.
 CLI plans, dry-run, errors and output use the installed generic redaction. Every
-ctl binding also uses Reclaim's fixed typed projection: numeric statistics, known
+CLI binding also uses Reclaim's fixed typed projection: numeric statistics, known
 enum states/phases, product job IDs and sealed plan IDs. It excludes arbitrary
 paths/path hex, share/file/process names, requester names, argv, run/result file
 locations, credentials, free-form messages and unknown future fields.
@@ -263,7 +263,7 @@ failure documents differ from ordinary SDK background jobs; its admin/executor
 policy remains unchanged.
 
 Remove the local login when finished:
-`synopkgland host remove nas --yes`.
+`synopkglandapp host remove nas --yes`.
 
 
 Deep system results retain `cleanable.deep` totals, per-category accounting,
@@ -273,5 +273,5 @@ categories. `delete_log` invokes DSM's existing log retention cleanup and has
 no copied log backup. Manual `follow_up: backup_installer` means update DSM or
 copy the moved restore installer back before full-system Hyper Backup restore
 is available. The existing backend decides when that installer is eligible;
-ctl does not override the update-room guard. `jobs result` declares these
+The CLI does not override the update-room guard. `jobs result` declares these
 public fields in its result schema while omitting paths, argv and free text.
